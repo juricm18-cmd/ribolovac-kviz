@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ribolovac kviz</title>
+<meta property="og:title" content="Ribolovac kviz">
+<meta property="og:description" content="Od Umaga do otoka Jabuke u 10 etapa. Jesi li amater, ribolovac ili profesionalac?">
+<meta property="og:image" content="https://juricm18-cmd.github.io/ribolovac-kviz/ribolovac-kviz.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:url" content="https://juricm18-cmd.github.io/ribolovac-kviz/">
+<meta property="og:type" content="website"><meta property="og:locale" content="hr_HR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="Kviz o ribolovu s broda na Jadranu: od Umaga do otoka Jabuke u 10 etapa.">
+<meta name="claude:search" content="Kviz-igra o ribolovu s broda na Jadranu: plovidba od Umaga do otoka Jabuke u 10 etapa, od amatera preko ribolovca do profesionalca, uz dnevni izazov. Igrač odgovara na pitanja o tehnikama, mamcima, ribama, vremenu, sezonama, sonderu i pomorskim kartama, skuplja bodove, zvjezdice i titulu. Morski izgled s brodom, udicom i ribom koja se ulovi ili pobjegne, slično dnevnim kvizovima poput Dokle?.">
+<style>
+:root{color-scheme:dark;--sea:#0b2b3c;--deep:#061722;--sea2:#123b50;--foam:#e8f3f4;--mut:#9fbcc4;--sun:#ff7a45;--teal:#4cc3cf;--ok:#5fd39a;--bad:#ff6b5a;--card:#0f3346}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--deep);color:var(--foam);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#app{max-width:560px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;background:linear-gradient(#0d3a50 0,#0b2b3c 38%,#071d29 100%)}
+.scene{position:relative;height:200px;overflow:hidden;flex:none}
+.scene svg{position:absolute;inset:0;width:100%;height:100%}
+.hud{position:absolute;left:14px;right:14px;top:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;z-index:2}
+.sp{margin:14px 0 4px}.sp small{opacity:.6;font-size:12px;margin-left:4px}#sndPick{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}#sndPick button{padding:9px 13px;border-radius:999px;border:1px solid #ffffff33;background:#0e3447;color:inherit;font:inherit;font-size:14px;cursor:pointer}#sndPick button.on{background:#4fc3cf;color:#062330;border-color:#4fc3cf;font-weight:600}
+#snd{position:absolute;right:12px;bottom:10px;z-index:3;width:44px;height:44px;border-radius:50%;border:1px solid #ffffff40;background:#0b2b3c99;font-size:20px;line-height:1}
+.hud .t{font-weight:800;font-size:15px;line-height:1.2}
+.hud .t small{display:block;font-weight:500;color:#cfe3e7;font-size:13px}
+.hud .sc{text-align:right;font-weight:800;font-size:22px;line-height:1;text-shadow:0 1px 6px #0008}
+.hud .sc small{display:block;font-size:12px;font-weight:500;color:#cfe3e7;margin-top:3px}
+#line{transition:none}
+#fishIn{transform-box:fill-box;transform-origin:center}
+/* točno: riba iskoči iz mora u luku i uskoči u brod, pa se još malo koprca na palubi */
+.fishUp{animation:up 1.6s ease-in-out forwards}
+@keyframes up{0%{transform:translate(0,0) rotate(0)}22%{transform:translate(-8px,-55px) rotate(-45deg)}50%{transform:translate(-35px,-108px) rotate(-5deg)}74%{transform:translate(-58px,-74px) rotate(25deg)}82%{transform:translate(-58px,-82px) rotate(-15deg)}90%{transform:translate(-58px,-75px) rotate(12deg)}100%{transform:translate(-58px,-77px) rotate(0)}}
+/* pogrešno: riba se otrgne, okrene i otpliva od broda */
+.fishAway{animation:away 1.8s ease-in forwards}
+@keyframes away{0%{transform:translate(0,0)}10%{transform:translate(-5px,3px) rotate(-12deg)}20%{transform:translate(2px,6px) scaleX(-1)}100%{transform:translate(280px,26px) scaleX(-1);opacity:0}}
+.bob{animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(4px) rotate(1deg)}}
+main{flex:1;padding:18px 16px calc(28px + env(safe-area-inset-bottom,0px))}
+h1{font-size:34px;line-height:1.05;margin:0 0 6px;font-weight:900;letter-spacing:-.5px}
+h2{font-size:24px;line-height:1.15;margin:0 0 10px;font-weight:800}
+.lead{color:var(--mut);margin:0 0 18px}
+.route{background:var(--card);border:1px solid #1d4a60;border-radius:18px;overflow:hidden;margin-bottom:18px}.route svg{display:block;width:100%;height:auto}.route .rt{margin:0;padding:10px 14px;font-size:14px;color:var(--foam)}
+#playBox{display:grid;gap:12px;margin-bottom:18px}
+.bigplay{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:16px 18px;border:0;border-radius:20px;background:linear-gradient(135deg,#4fc3cf,#2a8fa0);color:#062330;box-shadow:0 6px 18px #4fc3cf40}
+.bigplay .pl{width:52px;height:52px;border-radius:50%;background:#062330;color:#4fc3cf;display:grid;place-items:center;font-size:22px;flex:none;animation:pulse 1.8s ease-in-out infinite}
+.bigplay b{display:block;font-size:21px;font-weight:900;line-height:1.1}.bigplay small{font-size:14px;font-weight:600;opacity:.85}
+.dailyBig{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:16px 18px;border:0;border-radius:20px;background:linear-gradient(135deg,#ff9a5c,#ff6b3d);color:#2a1206;box-shadow:0 6px 18px #ff7a4540}
+.dailyBig .ic{width:52px;height:52px;border-radius:50%;background:#ffffff40;display:grid;place-items:center;font-size:26px;flex:none}
+.dailyBig b{display:block;font-size:21px;font-weight:900;line-height:1.1}.dailyBig small{font-size:14px;font-weight:600;opacity:.85}
+.dailyBig>span:nth-child(2){flex:1}
+.dailyBig .go2{background:#2a1206;color:#ffb27a;font-weight:900;font-size:15px;letter-spacing:1px;padding:10px 16px;border-radius:30px;animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.08)}}
+.lv button.nxt{border:2px solid #4fc3cf;box-shadow:0 0 0 3px #4fc3cf30}
+.lv .pill{display:inline-block;background:#4fc3cf;color:#062330;font-weight:900;font-size:13px;letter-spacing:.5px;padding:7px 12px;border-radius:30px}
+.lv .pill.sec{background:transparent;color:#4fc3cf;border:1px solid #4fc3cf80;font-weight:700}
+.rank{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid #1d4a60;border-radius:18px;padding:14px 16px;margin-bottom:18px}
+.rank .b{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:22px;color:#10232d;flex:none}
+.rank p{margin:0;color:var(--mut);font-size:14px}
+.rank strong{display:block;font-size:20px;color:var(--foam)}
+.bar{height:10px;border-radius:5px;background:#1d4a60;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:var(--sun);border-radius:5px}
+.lv{display:grid;gap:10px}
+.lv button{display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;gap:12px;text-align:left;padding:12px 14px;border-radius:16px;border:1px solid #1d4a60;background:var(--card);min-height:64px}
+.lv button:disabled{opacity:.45;cursor:default}
+.lv .n{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-weight:900;font-size:19px;background:var(--sea2)}
+.lv .n.a{background:#2a6f8a}.lv .n.r{background:#2f7d5a}.lv .n.p{background:var(--sun);color:#10232d}
+.lv b{display:block;font-size:16px}
+.lv button.daily{border-color:#ff7a4580;background:linear-gradient(90deg,#3a2a24,#0f3346)}
+.lv small{color:var(--mut);font-size:13px}
+.lv .st{font-size:18px;letter-spacing:1px;color:#ffd28a;white-space:nowrap}
+.tier{font-size:13px;font-weight:700;color:var(--mut);margin:14px 2px 2px}
+.q{font-size:21px;font-weight:700;line-height:1.3;margin:4px 0 16px}
+.meta{display:flex;justify-content:space-between;align-items:center;color:var(--mut);font-size:14px;margin-bottom:8px}
+.baits{font-size:18px;letter-spacing:2px}
+.timer{height:8px;border-radius:4px;background:#1d4a60;overflow:hidden;margin-bottom:16px}
+.timer i{display:block;height:100%;background:var(--teal);transform-origin:left;transition:transform .2s linear}
+.ans{display:grid;gap:10px}
+.ans button{text-align:left;padding:14px 16px;min-height:56px;border-radius:14px;border:2px solid #1d4a60;background:var(--card);font-size:17px;font-weight:600;line-height:1.3}
+.ans button.ok{border-color:var(--ok);background:#14412f}
+.ans button.no{border-color:var(--bad);background:#4a1c19}
+.ans button:disabled{cursor:default}
+.fb{margin-top:16px;padding:14px 16px;border-radius:14px;background:var(--card);border-left:4px solid var(--teal)}
+.fb b{display:block;font-size:17px;margin-bottom:4px}
+.fb p{margin:0;color:#cfe3e7}
+.fb .pts{color:var(--sun);font-weight:800}
+.go{display:block;width:100%;margin-top:16px;padding:15px;border:0;border-radius:30px;background:var(--sun);color:#10232d;font-weight:800;font-size:18px;min-height:54px}
+.ghost{display:block;width:100%;margin-top:10px;padding:13px;border-radius:30px;border:1px solid #2d5a70;background:transparent;font-weight:700;min-height:50px}
+.res{text-align:center}
+.res .big{font-size:58px;font-weight:900;color:var(--sun);line-height:1;margin:6px 0}
+.res .stars{font-size:46px;letter-spacing:6px;color:#ffd28a;margin:4px 0}
+.res .stars span{opacity:.25}
+.res p{color:#cfe3e7;margin:6px 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}
+.chips i{font-style:normal;font-size:14px;padding:6px 12px;border-radius:20px;background:var(--card);border:1px solid #1d4a60}
+.cert{margin:16px 0;padding:22px 18px;border-radius:20px;border:2px solid #ffd28a;background:linear-gradient(#173f53,#0f3346);text-align:center}
+.cert h2{color:#ffd28a}
+.hide{display:none!important}
+.how{margin-top:20px;color:var(--mut);font-size:14px}
+.how b{color:var(--foam)}
+/* mobitel: brod uvijek vidljiv (scena se lijepi uz vrh), a pitanje i odgovori zbijeni da stanu na zaslon */
+.scene{position:sticky;top:0;z-index:5;height:clamp(140px,22vh,200px);box-shadow:0 6px 14px #0007}
+#snd{width:38px;height:38px;font-size:17px;bottom:8px;right:10px}
+main{padding-top:12px}
+#vQ .meta{margin-bottom:4px;font-size:13px}
+#vQ .baits{font-size:16px}
+#vQ .timer{height:6px;margin-bottom:10px}
+#vQ .q{font-size:18px;line-height:1.28;margin:2px 0 10px}
+#vQ .ans{gap:7px}
+#vQ .ans button{padding:9px 14px;min-height:44px;font-size:16px;border-radius:12px;line-height:1.25}
+#vQ .fb{margin-top:10px;padding:9px 12px;font-size:14px;line-height:1.35}
+#vQ .fb b{font-size:15px;margin-bottom:2px}
+#vQ .go{margin-top:10px;padding:10px;min-height:44px;font-size:16px}
+#vR .pmap{margin:12px 0;border-radius:14px;overflow:hidden;border:1px solid #1d4a60;text-align:left}#vR .pmap svg{display:block;width:100%;height:auto}#vR .pmap p{margin:0;padding:8px 12px;font-size:14px;background:#0a3346;color:#e8f7f8}
+#vQ .pmap{margin:0 0 8px;border-radius:12px;overflow:hidden;border:1px solid #1d4a60}#vQ .pmap svg{display:block;width:100%;height:auto;}#vQ .pmap p{margin:0;padding:6px 10px;font-size:13px;background:#0a3346;color:#e8f7f8}#vQ .fb .ghost{margin-top:8px}
+#vQ .ghost{margin-top:8px;padding:8px;min-height:40px;font-size:14px}
+@media (max-height:700px){#vQ .q{font-size:17px}#vQ .ans button{min-height:40px;padding:8px 12px;font-size:15px}#vQ .fb p{font-size:13px}}
+</style>
+<div id="app">
+ <div class="scene" aria-hidden="true">
+  <svg viewBox="0 0 560 200" preserveAspectRatio="xMidYMid slice">
+   <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b5a75"/><stop offset="1" stop-color="#2d7a8f"/></linearGradient>
+   <linearGradient id="sw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#145a73"/><stop offset="1" stop-color="#0b2b3c"/></linearGradient></defs>
+   <rect width="560" height="90" fill="url(#sky)"/>
+   <circle cx="395" cy="66" r="24" fill="#ffb27a"/><circle cx="395" cy="66" r="42" fill="#ffb27a" opacity=".18"/>
+   <path d="M0 74 Q60 58 120 70 T250 66 T390 74 T560 66 L560 90 L0 90Z" fill="#2a5f62" opacity=".8"/>
+   <rect y="86" width="560" height="114" fill="url(#sw)"/>
+   <path d="M0 90 Q35 84 70 90 T140 90 T210 90 T280 90 T350 90 T420 90 T490 90 T560 90 V96 H0Z" fill="#2a7f95" opacity=".6"/>
+   <g class="bob" style="transform-origin:200px 88px">
+    <path d="M140 80 L260 80 L246 98 L156 98Z" fill="#f3efe6"/><path d="M156 98 L246 98 L242 103 L160 103Z" fill="#c9c2b2"/>
+    <rect x="182" y="64" width="40" height="17" rx="3" fill="#e5ddcc"/><rect x="188" y="68" width="12" height="7" fill="#6fa9bb"/><rect x="204" y="68" width="12" height="7" fill="#6fa9bb"/>
+    <path id="rod" d="M236 78 Q268 54 300 30" fill="none" stroke="#3a2a1a" stroke-width="3" stroke-linecap="round"/>
+   </g>
+   <path id="line" d="M300 30 L300 150" stroke="#e8f3f4" stroke-width="1.2" opacity=".8"/>
+   <g id="fish" transform="translate(286 146)"><g id="fishIn"><path d="M0 8 C6 0 22 0 28 8 C22 16 6 16 0 8Z" fill="#ff7a45"/><path d="M27 8 L36 2 L34 8 L36 14Z" fill="#ff7a45"/><circle cx="7" cy="6.5" r="1.6" fill="#0b2b3c"/></g></g>
+   <g fill="#0e4258" opacity=".7"><path d="M40 170 c6-5 18-5 24 0 c-6 5-18 5-24 0z M62 170 l7-4 v8z"/><path d="M430 182 c5-4 14-4 19 0 c-5 4-14 4-19 0z M447 182 l6-3 v6z"/></g>
+  </svg>
+  <div class="hud"><div class="t" id="hudT">Ribolovac<small>kviz GOF 2019</small></div><div class="sc" id="hudS">0<small>bodova</small></div></div>
+  <button id="snd" type="button" aria-label="Isključi zvuk">🔊</button>
+ </div>
+ <main>
+  <section id="vMap">
+   <h1>Ribolovac</h1>
+   <p class="lead">Ploviš od Umaga do otoka Jabuke u 10 etapa, jer svaki pravi ribolovac mora doći na Jabuku. Točni i brzi odgovori voze te dalje.</p>
+   <div id="playBox"></div>
+   <div class="rank" id="rank"></div>
+   <div class="route" id="route"></div>
+   <div class="lv" id="lvls"></div>
+   <div class="how"><b>Kako se plovi:</b> prve etape imaju samo 3 pitanja, a što si bliže Jabuci, pitanja je više, do 10 u zadnjoj etapi. Kad pogriješiš, na karti vidiš dokle si doplovio pa biraš: nastaviti ili krenuti ispočetka etape. Točan odgovor vozi brod naprijed, a što brže odgovoriš, to dalje. Tri točna zaredom daju gumenjak (+10 %), pet zaredom gliser (+25 %). Za dolazak u luku treba prijeći cijelu etapu; s viškom milja dobivaš ★★ ili ★★★. Imaš 3 mamca, a netočan odgovor ili isteklo vrijeme troši jedan.<br><b>Težina:</b> etape 1–3 (amater) imaju 35 s po pitanju, 4–7 (ribolovac) 30 s, 8–10 (profesionalac) 25 s i nešto teža pitanja o mamcima, udicama, dnu, tlaku i temperaturi mora.<br><b>Pravilnik:</b> od 4. etape u svakoj je pitanje o Pravilniku o sportskom i rekreacijskom ribolovu na moru (NN 48/2026) i najmanjim dopuštenim veličinama riba (NN 64/2023), a zadnja etapa je posvećena pravilniku. Pravila se mijenjaju, pa prije izlaska provjeri važeće propise.<br><b>Dnevni ulov:</b> 8 pitanja; prva igra u danu ima ista pitanja za sve, a dalje igraš koliko želiš, svaki put s novim pitanjima. Rezultat se dijeli kao niz 🐟 i 💨.<br><b>Zvuk:</b> kad ulovite ribu, čuje se odabrani zvuk role (proklizavanje kočnice, trzaji, multiplikator…) i pljusak, a kad riba pobjegne (netočan odgovor ili isteklo vrijeme), struna pukne i zasviraju dva tužna tona. Zvuk ulova bira se ispod, a isključuje gumbom 🔊 u kutu slike.</div>
+   <div class="sp"><b>Zvuk ulova</b> <small>dodirni za poslušati</small><div id="sndPick"></div></div>
+   <button class="ghost" id="reset" type="button">Kreni ispočetka</button>
+  </section>
+  <section id="vQ" class="hide">
+   <div class="meta"><span id="qn"></span><span class="baits" id="baits"></span></div>
+   <div class="timer"><i id="tbar"></i></div>
+   <div class="q" id="qt"></div>
+   <div class="ans" id="ans"></div>
+   <div class="fb hide" id="fb"></div>
+   <button class="go hide" id="next" type="button">Dalje</button>
+   <button class="ghost" id="quit" type="button">Natrag na etape</button>
+  </section>
+  <section id="vR" class="hide res"></section>
+ </main>
+</div>
+
+<script>
+{
+const SP=[
+{n:"Lignja",s:[.8,.7,.4,.2,.1,.1,.1,.2,.4,.8,1,1],t:[.8,.6,.15,1],p:[.5,.8,1,.8,.6],st:.3,dk:1,deep:0,
+h:"Rubovi i padovi uz pjeskovito dno s posidonijom, ulazi u uvale, rtovi.",d:"8–40 m",so:"Rub gdje trava prelazi u pijesak ili mulj, na 15–35 m. Lignje se na sonderu vide kao sitne mrlje ili oblak pola metra do par metara iznad dna; gdje je sitna riba, tu je i lignja.",te:"Peškafondo ili sporo vučena varalica za lignje s broda, uz rub pada.",m:"Varalice za lignje 1.8–3.0, mala živa riba (gavun, girica).",tip:"Najbolji su prvi sat-dva sumraka. Mutno more nakon juga je loše, a bistro i hladno more drugog dana bure je dobro."},
+{n:"Sipa",s:[.3,.5,.9,1,.8,.4,.2,.2,.3,.5,.6,.4],t:[.5,.9,.7,.9],p:[.5,.8,1,.8,.5],st:.3,dk:0,deep:0,
+h:"Plitke pjeskovite uvale s posidonijom, u proljeće dolazi uz obalu na mrijest.",d:"2–15 m",so:"Ravno dno s travom (mekši, deblji eho) uz rubove pijeska; sipu samu rijetko vidiš, traži teren.",te:"Spora panula ili varalica za lignje s broda tik iznad dna.",m:"Varalice za lignje prirodnih boja, živa kozica.",tip:"Ožujak–svibanj, mirno i bistro more, uz rubove trave."},
+{n:"Hobotnica",s:[.6,.6,.6,.6,.7,.7,.7,.8,.9,.9,.8,.6],t:[.7,.8,.8,.8],p:[.6,.8,1,.9,.7],st:.4,dk:0,deep:0,
+h:"Kamenito dno s rupama i procjepima, kamenite pličine i podnožja sika.",d:"2–25 m",so:"Tvrdo, neravno dno (jak eho, često s drugim odrazom) i nagle male promjene dubine.",te:"Hobotnjača s broda koji lagano zanosi, vuci po kamenu uz trzanje.",m:"Rak ili komad ribe na hobotnjači; bijeli umjetni mamci.",tip:"Vuci polako preko kamenja; kad zapne, pričekaj pa kontriraj."},
+{n:"Brancin",s:[1,1,.8,.5,.3,.2,.2,.2,.4,.7,1,1],t:[.9,1,.3,1],p:[1,.9,.6,.5,.4],st:.9,dk:1,deep:0,
+h:"Rtovi i pličine na kojima razbija val, ušća rijeka (u Bračkom kanalu ušće Cetine kod Omiša), zapjenjena i blago mutna voda.",d:"0,5–8 m",so:"Pličine i prijelaz s 2 na 8 m uz rt; zanimaju te jata sitne ribe pri površini i blizu obale.",te:"Spin s broda bacanjem prema rtu i pličini, ili plitka panula woblerom uz obalu.",m:"Kozica, murač (crv), sardela; wobleri 9–14 cm.",tip:"Jugo i val koji razbija o obalu, osobito noću i u zoru. Na mirnom i bistrom moru brancin je oprezan."},
+{n:"Orada",s:[.3,.3,.5,.7,.8,.7,.6,.7,.9,1,.8,.4],t:[.3,.9,1,.8],p:[.5,.8,1,.9,.6],st:.3,dk:0,deep:0,
+h:"Plićaci s pijeskom i posidonijom, okolica uzgajališta (bez prilaska samim kavezima), ušća.",d:"3–15 m",so:"Prijelaz pijeska u travu ili školjkaše; ribe blizu dna kao kratki lukovi.",te:"Kančanica s usidrenog broda, uz brumanje; čvrst predvez.",m:"Dagnja, rak, kozica, murač.",tip:"Vrhunac je jesenska seoba (rujan–studeni). Toplo i stabilno vrijeme."},
+{n:"Zubatac",s:[.2,.2,.4,.8,1,.7,.4,.4,.8,1,.7,.3],t:[.2,1,.5,.9],p:[.9,1,.8,.6,.4],st:.4,dk:0,deep:1,
+h:"Kameniti padovi, sike i grebeni, rtovi prema otvorenom moru, kanali s jačom strujom.",d:"15–60 m",so:"Strmi pad ili vrh sike; jata gire ili bukve iznad kamena. Veliki pojedinačni luk uz jato je često zubatac.",te:"Panula živim mamcem ili vertikalni jigging uz rub pada.",m:"Živa lignja, gira, ušata; jigovi 60–150 g.",tip:"Zora i prvi sati dana. Jača struja i promjena vremena ga aktiviraju."},
+{n:"Pagar",s:[.3,.3,.5,.7,.9,.9,.8,.8,.9,.8,.5,.3],t:[.3,.8,1,.8],p:[.6,.9,1,.8,.5],st:.3,dk:0,deep:1,
+h:"Rubovi kamenitog i pjeskovitog dna, podnožja sika, otvorenije more.",d:"20–80 m",so:"Mjesto gdje tvrdo dno (jak eho) prelazi u meko; lukovi tik uz dno.",te:"Kančanica (okomito s broda) ili slow jigging.",m:"Lignja, sipa, kozica, rak.",tip:"Drži se mjesta gdje kamen prelazi u pijesak."},
+{n:"Arbun",s:[.2,.2,.4,.7,.9,1,.9,.8,.7,.5,.3,.2],t:[.2,.8,1,.7],p:[.6,.9,1,.8,.5],st:.3,dk:0,deep:1,
+h:"Pjeskovito-muljevito dno uz kamenje i školjkaše.",d:"20–80 m",so:"Ravno meko dno s pojedinačnim kamenjem; rasuti mali lukovi uz dno.",te:"Kančanica s 2–3 udice, lagano.",m:"Murač, kozica, komadići lignje.",tip:"Kasno proljeće i ljeto, mirno more, dan."},
+{n:"Šarag",s:[.9,.9,.7,.6,.5,.4,.4,.4,.6,.8,.9,.9],t:[.9,1,.5,1],p:[.9,.9,.8,.6,.5],st:.8,dk:1,deep:0,
+h:"Kamenite pličine i podnožja rtova na kojima ima vala i pjene.",d:"3–15 m",so:"Kamenito dno uz obalu s naglim promjenama dubine; riba uz sam kamen.",te:"Kančanica s usidrenog broda blizu kamena, uz brumanje.",m:"Dagnja, rak, murač; brum od kruha i sardele.",tip:"Zimi, uz val i sumrak. Hrani se kad more razbija školjke s kamena."},
+{n:"Škarpina",s:[1,1,.9,.7,.6,.5,.5,.5,.6,.8,.9,1],t:[.9,.8,.7,.9],p:[.7,.9,1,.8,.6],st:.4,dk:0,deep:1,
+h:"Kamenito dno, podnožja sika i padova, olupine.",d:"20–100 m",so:"Podnožje pada ili sike, olupine (oštar uspon na ravnom dnu); škarpina leži na dnu, pa traži teren, ne ribu.",te:"Kančanica na dnu, polako i strpljivo.",m:"Lignja, sardela, rak.",tip:"Zimi je najbolja. Pazi na otrovne bodlje kod skidanja."},
+{n:"Lica",s:[.1,.1,.1,.2,.4,.7,.9,1,1,.8,.4,.2],t:[.2,1,.5,.9],p:[.8,1,.9,.7,.5],st:.3,dk:0,deep:0,
+h:"Rtovi, ušća i prolazi gdje lovi plavu ribu pri površini.",d:"0–15 m",so:"Jata sitne plave ribe u gornjih 10 m; lica je ispod i oko njih.",te:"Panula živim mamcem ili spin s broda površinskim varalicama.",m:"Živi cipal, gira, skuša.",tip:"Kasno ljeto i rana jesen. Prati jata sitne ribe."},
+{n:"Skuša",s:[.1,.1,.2,.3,.5,.8,1,1,.9,.7,.4,.2],t:[.4,1,.6,1],p:[.6,.9,1,.8,.6],st:.3,dk:0,deep:0,
+h:"Otvorena voda i ulazi u uvale; ljeti jata prilaze obali.",d:"Površina do 30 m",so:"Gusta jata u srednjem sloju vode; uhvati dubinu jata i tamo spusti mamac.",te:"Panula s perjem ili sabiki s broda.",m:"Perje, sabiki, komadić sardele.",tip:"Kad jato krene, love se i desetine – uzmi samo koliko trebaš."},
+{n:"Tunj",s:[.1,.1,.1,.2,.4,.7,.8,.9,1,.9,.6,.2],t:[.4,1,.6,.9],p:[.8,1,.9,.7,.5],st:.3,dk:0,deep:1,
+h:"Otvorenije more i vanjski dijelovi kanala gdje su jata srdele i inćuna; galebovi koji rone i more koje vrije. U kanal ulazi u jesen za srdelom.",d:"Površina–60 m, iznad dna dubljeg od 50 m",so:"Jata sitne ribe u srednjem sloju i veliki pojedinačni lukovi ispod ili uz njih.",te:"Brum sardelom sa zanošenog broda ili panula varalicama i kalamarima.",m:"",tip:"Teška oprema (30–80 lb) i posebno odobrenje za rekreacijski ulov tunja. Brum drži jato uz brod satima."},
+{n:"Palamida",s:[.1,.1,.2,.3,.5,.6,.6,.7,.9,1,.8,.3],t:[.2,1,.6,.9],p:[.8,1,.9,.7,.5],st:.3,dk:0,deep:0,
+h:"Rtovi i kanali s jakom strujom, gdje lovi jata sitne plave ribe.",d:"0–20 m",so:"Jata sitne ribe u gornjem sloju; palamida je brza i ide u jatu.",te:"Panula 4–7 čvorova perjem ili malim varalicama, ili spin s broda na jato koje vrije.",m:"",tip:"Jesen. Kad galebovi rone, priđi rubu jata, a ne usred njega."},
+{n:"Gof",s:[.1,.1,.1,.2,.4,.6,.8,1,1,.8,.4,.2],t:[.2,1,.6,.8],p:[.8,1,.9,.7,.5],st:.3,dk:0,deep:1,
+h:"Sike i pličine na otvorenom, olupine, plutače; stoji uz strukturu.",d:"10–80 m",so:"Veliki pojedinačni lukovi uz vrh sike ili olupine, često na pola dubine.",te:"Panula živim mamcem uz siku ili vertikalni jigging.",m:"",tip:"Ljeto i rana jesen, jaka struja preko sike."},
+{n:"Luc",s:[.1,.1,.1,.2,.3,.5,.7,.9,1,.9,.5,.2],t:[.2,1,.6,.9],p:[.8,1,.9,.7,.5],st:.3,dk:0,deep:0,
+h:"Otvoreno more i kanali; jata koja vriju na površini.",d:"0–20 m",so:"Brza jata u gornjem sloju vode.",te:"Brza panula (5–7 čvorova) i spin s broda na jato.",m:"",tip:"Kasno ljeto. Plaši se buke motora: priđi jatu s boka i ugasi motor."},
+{n:"Lampuga",s:[0,0,0,0,.1,.2,.4,.7,1,1,.5,.1],t:[.1,.9,1,.8],p:[.8,1,.9,.7,.5],st:.3,dk:0,deep:0,
+h:"Uz plutajuće predmete (debla, bove, ostaci mreža) na otvorenom, ponekad i u kanalima.",d:"0–10 m",so:"Lukovi tik ispod površine oko plutajućih predmeta.",te:"Panula malim varalicama ili spin s broda kod plutajućih predmeta.",m:"",tip:"Rujan i listopad; obiđi svaki plutajući predmet."},
+{n:"Ugor",s:[1,1,.8,.6,.5,.4,.4,.5,.6,.8,.9,1],t:[1,.6,.2,.8],p:[.8,.9,1,.8,.6],st:.6,dk:1,deep:0,
+h:"Kamenito dno, olupine, podnožja padova.",d:"10–50 m",so:"Olupine i kamene gromade na inače ravnom dnu.",te:"Kančanica noću na kamenom dnu, jaki predvez.",m:"Sardela, lignja.",tip:"Noć, zima, tamni mjesec."}
+];
+const TE={
+kal:{n:"Peškafondo",w:[1,.8,.35,.1],o:"Sporo vučena ili okomito spuštena varalica za lignje s broda koji lagano zanosi."},
+pan:{n:"Panula",w:[1,.8,.3,.05],o:"Sporo vučenje mamca ili varalice za brodom, 1,5–3 čvora, na dubini koju pokazuje sonder."},
+bol:{n:"Kančanica",w:[1,.7,.2,.05],o:"Okomito s usidrenog ili zanošenog broda, teret na dnu, više udica."},
+jig:{n:"Jigging",w:[1,.75,.25,.05],o:"Metalni jig okomito, trzanje i spuštanje uz rub pada."},
+spin:{n:"Spin s broda",w:[1,.8,.35,.1],o:"Brod stoji 20–40 m od rta ili pličine, bacaš prema obali i vraćaš varalicu."},
+brum:{n:"Brum",w:[1,.8,.3,.05],o:"Brod zanosi ili je usidren, sitni komadi sardele stalno idu u more, a mamac pluta u tom tragu."},
+hob:{n:"Hobotnjača",w:[1,.8,.3,.1],o:"Hobotnjača s mamcem vučena po kamenitom dnu dok brod lagano zanosi."}};
+const SU={Lignja:{kal:1,pan:.8},Sipa:{kal:1,pan:.6},Hobotnica:{hob:1,bol:.3},Brancin:{spin:1,pan:.7},Orada:{bol:1},Zubatac:{pan:1,jig:.9},Pagar:{bol:1,jig:.7},Arbun:{bol:1},"Šarag":{bol:.8,spin:.3},"Škarpina":{bol:1,jig:.4},Lica:{pan:1,spin:.7},"Skuša":{pan:1,jig:.6},Ugor:{bol:1},Tunj:{brum:1,pan:.8},Palamida:{pan:1,spin:.8,jig:.5},Gof:{pan:1,jig:1},Luc:{pan:1,spin:.9},Lampuga:{pan:1,spin:.8}};
+const BAIT={
+Lignja:["Mala živa riba (gavun, girica) ili komad sardele vezan na varalicu","Varalice za lignje 1.8–3.0: danju prirodne boje, u sumrak narančaste i svijetleće","Varalica s krunicama, predvez 0,25–0,35 mm dug 1–2 m"],
+Sipa:["Živa kozica","Varalice za lignje 2.0–2.5 prirodnih boja (smeđa, zelena)","Predvez 0,25–0,30 mm"],
+Hobotnica:["Rak, komad ribe ili piletine vezan na hobotnjaču","Bijela hobotnjača (polip), gumeni rak","Hobotnjača s krunom na jakom konopu ili 0,60 mm"],
+Brancin:["Živa kozica, murač, živi cipalić","Wobleri 9–14 cm (plivajući uz rt, tonući u dubljem), gumene varalice 10–12 cm","Udica 1–2/0, predvez fluorocarbon 0,30–0,40 mm"],
+Orada:["Dagnja, rak (žbir), kozica, murač, kamenica","Rijetko; gumeni rak","Jaka udica 2–1/0, predvez 0,30–0,35 mm"],
+Zubatac:["Živa lignja (najbolja), gira, ušata, bukva","Jigovi 60–150 g, dubinski wobleri","Za živi mamac udica 4/0–6/0 ili dvije udice; predvez 0,60–0,80 mm"],
+Pagar:["Lignja ili sipa izrezana na trake, kozica, rak","Slow jig 60–120 g, inchiku","Udica 1/0–2/0, predvez 0,40–0,50 mm"],
+Arbun:["Murač, kozica, komadić lignje","–","Udice 4–1, predvez 0,25–0,30 mm"],
+"Šarag":["Dagnja, rak, murač; brum od kruha i sardele","–","Udica 4–1, predvez 0,25–0,30 mm"],
+"Škarpina":["Lignja na trake, sardela, rak","Jig ili gumena varalica uz dno","Udica 1/0–3/0, predvez 0,50 mm"],
+Lica:["Živi cipal, gira, skuša","Površinske varalice (popper, stickbait), wobleri 12–16 cm","Udica 4/0–6/0, predvez 0,60–0,80 mm"],
+"Skuša":["Komadić sardele","Perje, sabiki (šarene udice), male metalne varalice","Sabiki veličine 6–10"],
+Tunj:["Cijela sardela ili srdela uz brum, živa skuša ili lokarda, lignja","Kalamari za panulu (squid skirt), wobleri za tunj, stickbait","Kružna udica 6/0–10/0, predvez 1,0–1,5 mm (100–150 lb)"],
+Palamida:["Živa srdela","Perje (bijelo, crveno), metalne varalice 20–40 g, mali wobleri","Udica 1/0–2/0, predvez 0,40–0,50 mm"],
+Gof:["Živa lignja, gira, skuša, cipal","Jigovi 100–200 g, popper","Udica 6/0–8/0, predvez 0,80–1,2 mm"],
+Luc:["Živa srdela","Perje, metalne varalice 20–40 g, mali wobleri","Udica 1/0–3/0, predvez 0,40–0,50 mm"],
+Lampuga:["Komadi srdele, živa gira","Perje, mali wobleri, metalne varalice","Udica 1/0–3/0, predvez 0,40–0,60 mm"],
+Ugor:["Sardela, lignja, komad ribe","–","Udica 2/0–4/0, čelični ili debeli predvez 0,80 mm"]};
+const SST={Lignja:[11,13,18,24],Sipa:[12,14,20,26],Hobotnica:[12,15,24,28],Brancin:[9,11,18,26],Orada:[12,16,24,28],Zubatac:[13,16,23,27],Pagar:[13,15,22,27],Arbun:[13,15,22,27],"Šarag":[10,12,20,26],"Škarpina":[10,12,20,26],Lica:[17,20,26,29],"Skuša":[14,17,24,28],Tunj:[16,19,26,29],Palamida:[15,17,24,28],Gof:[18,21,27,30],Luc:[18,21,27,30],Lampuga:[19,22,27,30],Ugor:[9,11,20,26]};
+const BD={Lignja:[2,3,1],Sipa:[2,1],Hobotnica:[0],Brancin:[0,3],Orada:[2,1],Zubatac:[4,3,0],Pagar:[0,1,3],Arbun:[1,0],"Šarag":[0],"Škarpina":[0,5,4],Lica:[3,4],"Skuša":[3],Tunj:[3],Palamida:[3],Gof:[4,5],Luc:[3],Lampuga:[],Ugor:[5,0]};
+const BOTN=["Tvrdo dno (kamen)", "Meko dno (mulj, pijesak)", "Trava (posidonija)", "Rub i pad", "Sika", "Olupina"];
+
+const LV=[
+{n:"Prvi zabačaj",d:"Osnovne tehnike i vjetrovi",q:[
+["Kojom se tehnikom najčešće love lignje s broda?",["Peškafondo","Surfcasting","Kančanica s teškim olovom","Brza panula od 7 čvorova"],"Peškafondo je sporo vučenje ili okomito spuštanje varalice za lignje s broda koji lagano zanosi."],
+["Kada je najbolje doba dana za lignje?",["U sumrak i prvi mrak","U podne","Rano poslijepodne","Svejedno je"],"Lignje najjače rade u prvom satu-dva sumraka, kad svjetlo pada."],
+["Što je panula?",["Vučenje mamca ili varalice za brodom u vožnji","Ribolov s dna s usidrenog broda","Lov podvodnom puškom","Postavljanje mreže"],"Kod panule brod plovi, a mamac ili varalica se vuku za njim na određenoj dubini."],
+["Što je kančanica?",["Okomiti ribolov s dna s broda, s više udica","Ribolov plovkom s rive","Vučenje varalice po površini","Ribolov podvodnom puškom"],"Kančanica se spušta okomito do dna s usidrenog ili zanošenog broda, obično s 2–3 udice."],
+["Koji vjetar puše sa sjeveroistoka, hladan i na mahove?",["Bura","Jugo","Maestral","Lebić"],"Bura dolazi s kopna, sa sjeveroistoka, u snažnim udarima."],
+["Koji vjetar s jugoistoka donosi valove, kišu i mutno more?",["Jugo","Bura","Tramontana","Maestral"],"Jugo je topao i vlažan vjetar s jugoistoka koji diže val i muti more."]]},
+{n:"Tko gdje živi",d:"Ribe i njihova staništa",q:[
+["Gdje se najčešće lovi hobotnica?",["Na kamenitom dnu s rupama i procjepima","Na ravnom pijesku daleko od kamena","Pri površini na otvorenom moru","U mulju na 80 m"],"Hobotnica se skriva u rupama i procjepima kamenitog dna i podnožja sika."],
+["Gdje brancin najradije lovi?",["Uz rtove i ušća, u valu i pjeni","Na 80 m dubine","Usred otvorenog mora","Samo ljeti u podne"],"Brancin je obalna riba koja voli val koji razbija, zapjenjenu i blago mutnu vodu."],
+["Čime se orada najviše hrani?",["Školjkama i rakovima","Samo planktonom","Isključivo lignjama","Algama"],"Orada snažnim zubima drobi školjke i rakove, zato se lovi na dagnju i raka."],
+["Koja riba ima otrovne bodlje pa s njom treba pažljivo?",["Škarpina","Orada","Arbun","Skuša"],"Škarpina ima otrovne bodlje na leđnoj peraji; ubod je bolan."],
+["Kamo sipa dolazi u proljeće?",["U plitke uvale s travom uz obalu, na mrijest","Na 100 m dubine","Na otvoreno more prema Italiji","U ušća rijeka"],"Sipa u proljeće prilazi obali, u plitke pjeskovite uvale s posidonijom."],
+["Koje od ovih riba spadaju u plavu ribu?",["Skuša, palamida i tunj","Orada, arbun i pagar","Škarpina i ugor","Hobotnica i sipa"],"Plava riba živi u jatima u gornjem sloju mora: srdela, skuša, palamida, tunj i druge."]]},
+{n:"Što na udicu",d:"Mamci",q:[
+["Koji je najbolji živi mamac za zubatca?",["Živa lignja","Kruh","Kukuruz","Tijesto"],"Živa lignja je klasičan mamac za zubatca; dobri su i gira, ušata i bukva."],
+["Koji je dobar mamac za oradu?",["Dagnja ili rak","Perje","Popper","Sabiki"],"Orada traži školjke i rakove, pa su dagnja, rak, kozica i murač najbolji izbor."],
+["Za što se najčešće koriste sabiki, šarene udice s perjem?",["Za skuše","Za tunja","Za hobotnicu","Za škarpinu"],"Sabiki s više malih šarenih udica lovi sitnu plavu ribu, najčešće skuše."],
+["Što je brum?",["Bacanje sitnih komada ribe ili kruha u more da privuče ribu","Vrsta udice","Teški olovni teret","Plovak za noćni ribolov"],"Brum stvara trag mirisa i hrane koji privlači ribu do broda ili rive."],
+["Čime se najčešće bruma za tunja?",["Sardelom ili srdelom","Kruhom","Kukuruzom","Dagnjama"],"Za tunja se u more stalno bacaju komadi sardele, a mamac pluta u tom tragu."],
+["Po čemu se varalica za lignje razlikuje od obične udice?",["Ima krunice iglica bez kontre","Ima jednu veliku udicu s kontrom","Nema nikakvih kukica","Puni se mamcem iznutra"],"Varalica za lignje ima vijenac (krunicu) tankih iglica bez kontre u koje se zapletu krakovi."]]},
+{n:"Konop i udica",d:"Oprema",q:[
+["Što je predvez?",["Završni komad najlona između glavnog konopa i udice","Plovak","Olovo na dnu","Ručka štapa"],"Predvez je posljednji dio sistema; često je tanji ili od posebnog materijala."],
+["Zašto se za zubatca koristi deblji predvez, 0,6–0,8 mm?",["Jaka je riba s oštrim zubima i vuče prema kamenu","Da bi se bolje vidio","Jer je zubatac sitna riba","Jer se lovi samo noću"],"Zubatac je snažan, ima oštre zube i nakon udarca bježi prema kamenu."],
+["Zašto se koristi fluorocarbon predvez?",["Manje se vidi u vodi i otporniji je na habanje","Pluta na površini","Svijetli u mraku","Jeftiniji je od najlona"],"Fluorocarbon ima indeks loma sličan vodi pa ga oprezna riba teže primijeti."],
+["Zašto se za tunja koristi kružna (circle) udica?",["Zakači se u kut usta, uz manje ozljeda","Lakše se skida s dna","Teža je pa tone brže","Ne treba joj predvez"],"Kružna udica klizi do kuta usta i tamo se zakači, pa je i puštanje ribe lakše."],
+["Što je jig?",["Metalna varalica koja se okomito spušta i trza","Plovak","Mreža za ribu","Sonder"],"Jig se spušta do dna i trzajima vraća, pa izgleda kao ranjena riba."],
+["Što je popper?",["Površinska varalica koja pravi pljusak i buku","Teški olovni teret","Vrsta predveza","Mamac za hobotnicu"],"Popper se trza po površini, a pljusak privlači grabežljivce poput lice."]]},
+{n:"Tlak i vjetar",d:"Vrijeme i grizanje",q:[
+["Kako lagani pad tlaka pred promjenu vremena obično djeluje na ribu?",["Riba je aktivnija","Riba potpuno prestaje jesti","Nema nikakvog utjecaja","Riba odlazi na otvoreno"],"Lagani pad tlaka pred frontu često pojača hranjenje; tako kaže ribičko iskustvo."],
+["Kakvo je obično grizanje prvi dan jake bure, kad tlak naglo raste?",["Slabije","Najbolje u godini","Isto kao inače","Ovisi samo o mjesecu"],"Nagli rast tlaka iza fronte obično smiri ribu; bolje je drugi dan bure."],
+["Kojoj ribi pogoduje mutno more nakon juga?",["Brancinu","Lignji","Sipi","Arbunu na 60 m"],"Brancin lovi u mutnoj, zapjenjenoj vodi, a lignja voli bistro more."],
+["Što znače udari vjetra od 60 km/h za manji brod?",["Opasno je, ne isplovljavati","Idealno za panulu","Bolje za jigging","Nema razlike"],"Udari iznad 40–50 km/h opasni su za manje brodove; sigurnost je na prvom mjestu."],
+["Kojoj ribi pogoduje bistro i hladno more drugog dana bure?",["Lignji","Brancinu u pjeni","Lampugi","Lici"],"Bistro, hladno more nakon bure dobro je za lignje, osobito u sumrak."],
+["Kada su, prema solunarnoj teoriji, glavni termini?",["Kad je mjesec točno iznad ili ispod nas","Kad je pun mjesec u podne","Samo kad je mlađak","Kad sunce zalazi"],"Glavni termini su oko prolaska mjeseca iznad i ispod nas, a sporedni oko izlaska i zalaska mjeseca."]]},
+{n:"Kad koja riba",d:"Sezone",q:[
+["Kada je najbolja sezona za lignje?",["Jesen i zima","Rano ljeto","Samo kolovoz","Proljeće"],"Lignje najbolje rade od listopada do veljače."],
+["Kada se orada najviše lovi?",["U jesenskoj seobi, od rujna do studenog","U siječnju","Samo u svibnju","Cijelu godinu jednako"],"Jesenska seoba orade, od rujna do studenog, vrhunac je sezone."],
+["Kada se najčešće lovi lampuga?",["U rujnu i listopadu","U veljači","U ožujku","U prosincu"],"Lampuga je kasnoljetna i jesenska riba, uz plutajuće predmete."],
+["Kada je zubatac najaktivniji?",["U proljeće i jesen","Usred zime","Samo u kolovozu","Nikad danju"],"Zubatac ima dva vrhunca, proljetni (travanj–lipanj) i jesenski (rujan–studeni)."],
+["Kada je sezona sipe uz obalu?",["U proljeće, od ožujka do svibnja","U studenom","U kolovozu","U siječnju"],"Sipa u proljeće prilazi obali na mrijest."],
+["Kada se tunj najčešće pojavljuje u Jadranu?",["Ljeti i u jesen","Samo zimi","Samo u ožujku","Nikad"],"Tunj ulazi u Jadran ljeti i u jesen, prateći jata srdele i inćuna."]]},
+{n:"Oči ispod broda",d:"Sonder",q:[
+["Kako na sonderu izgleda riba koja prolazi ispod broda?",["Kao luk","Kao ravna crta","Kao krug","Kao zvjezdica"],"Riba se približava pa udaljava od snopa, pa na ekranu nastaje luk."],
+["Po čemu na sonderu prepoznaješ tvrdo kamenito dno?",["Debela jarka linija i drugi odraz","Tanka blijeda linija","Nema linije dna","Zelene niti iznad dna"],"Tvrdo dno jako vraća signal, pa nastaju debela linija i drugi odraz na dvostrukoj dubini."],
+["Kako izgleda jato sitne ribe?",["Kao mrlja ili oblak","Kao jedan veliki luk","Kao ravno dno","Kao drugi odraz"],"Jato daje gustu mrlju ili oblak točkica."],
+["Kako izgleda morska trava (posidonija)?",["Kao niti iznad linije dna","Kao debela crvena linija","Kao luk","Ne vidi se"],"Trava stoji iznad dna pa se vidi kao zeleno-žute niti."],
+["Gdje se pojavljuje drugi odraz tvrdog dna?",["Na dvostrukoj dubini","Na površini","Na pola dubine","Ne postoji"],"Signal se odbije od dna, pa od površine, pa opet od dna, i pojavi se na dvostrukoj dubini."],
+["Zašto se škarpina teško vidi na sonderu?",["Leži na dnu uz kamen","Preduboko pliva","Prebrzo pliva","Nema mjehur"],"Škarpina leži na kamenu, pa se njezin odraz stopi s dnom; traži teren, ne ribu."]]},
+{n:"Čitanje karte",d:"Pomorske karte",q:[
+["Što na pomorskoj karti znači oznaka R?",["Kamen","Pijesak","Mulj","Morska trava"],"R označava kamenito dno (rock)."],
+["Što znače izobate zbijene jedna uz drugu?",["Strm pad dna","Ravno dno","Plićak bez promjena","Mulj"],"Što su izobate bliže, to dubina brže raste, a takve padove riba voli."],
+["Što znači zatvorena izobata usred dubljeg mora?",["Sika ili plićina","Rupa u dnu","Olupina","Ušće rijeke"],"Zatvorena izobata s malom dubinom unutra je sika, plićina okružena dubljim morem."],
+["Što na karti označava Wk?",["Olupinu","Morsku travu","Kamen","Pijesak"],"Wk je oznaka za olupinu (wreck), često dobro mjesto za škarpinu i ugora."],
+["Što znači oznaka Wd?",["Morsku travu ili alge","Vjetar","Olupinu","Mulj"],"Wd (weed) označava morsku travu, mjesto za sipu i lignje uz rub."],
+["Što označavaju brojevi na pomorskoj karti, npr. 23?",["Dubinu u metrima","Udaljenost u miljama","Brzinu struje","Temperaturu mora"],"Brojevi su izmjerene dubine, na hrvatskim kartama u metrima."]]},
+{n:"Majstorski potezi",d:"Napredne tehnike",q:[
+["Kojom brzinom se vuče panula za lignje ili zubatca?",["Sporo, oko 1,5–3 čvora","Brzo, 8–10 čvorova","Što brže","Brod stoji"],"Spora panula drži mamac u zoni gdje lignja i zubatac love."],
+["Kojom brzinom se vuče panula za palamidu i luca?",["Brže, oko 4–7 čvorova","Vrlo sporo, 1 čvor","Brod stoji","Samo unatrag"],"Palamida i luc su brzi lovci i bolje napadaju bržu varalicu."],
+["Kako prilaziš jatu plave ribe koje vrije na površini?",["S boka, uz rub jata, smanjenom brzinom","Ravno kroz sredinu punom brzinom","Ne prilaziš, čekaš da dođe","Trubeći da se okupi"],"Ulazak usred jata ga rastjera; rub i tiši prilaz daju više udaraca."],
+["Za koju se ribu najčešće koristi slow jigging?",["Za pagara i ribu uz dno","Za lampugu pri površini","Za sipu u plićaku","Za ušatu s rive"],"Slow jig se polagano radi uz dno, gdje stoje pagar i slične ribe."],
+["Gdje držiš brod kod spina na brancina?",["Dvadesetak do četrdeset metara od rta, bacaš prema obali","Na sredini kanala","Na sam rt, uz kamen","Na sidru u luci"],"Iz te udaljenosti dobacuješ do pjene i pličine, a brod je na sigurnom."],
+["Kada je najbolje loviti zubatca?",["U zoru i prvim satima dana","U ponoć","Samo u podne","Nikad ujutro"],"Zubatac je najaktivniji u zoru; jača struja i promjena vremena pomažu."]]},
+{n:"Profesionalac",d:"Pravilnik o sportskom i rekreacijskom ribolovu",q:[
+["Što ti treba za rekreacijski ribolov u moru u Hrvatskoj?",["Dozvola za rekreacijski ribolov","Ništa","Samo osobna iskaznica","Brod duži od 10 m"],"Rekreacijski ribolov u moru traži dozvolu, dnevnu, tjednu ili godišnju."],
+["Što vrijedi za rekreacijski ulov tunja?",["Treba posebno odobrenje i vrijede ograničenja","Može se loviti bez ikakvih pravila","Zabranjeno je samo ljeti","Smije se loviti samo s obale"],"Za tunja vrijede posebna pravila i ograničenja; provjeri važeće uvjete prije izlaska."],
+["Kakav je ribolov u nacionalnim parkovima?",["Zabranjen ili strogo ograničen","Slobodan svima","Dopušten samo noću","Dopušten samo mrežama"],"U nacionalnim parkovima i zaštićenim zonama ribolov je zabranjen ili posebno uređen."],
+["Što napraviti s ribom ispod najmanje dopuštene veličine?",["Pažljivo je vratiti u more","Zadržati za mamac","Pojesti odmah","Baciti na obalu"],"Mlađ treba vratiti u more da naraste i mrijesti se."],
+["Kada naiđeš na veliko jato skuša, koliko uzimaš?",["Samo koliko trebaš","Što više možeš","Sve odjednom","Cijelo jato"],"Odgovoran ribolov čuva ribu i za sljedeći put."],
+["Uz što se najčešće drži gof?",["Uz strukturu: sike, olupine i plutače","Uz ravan pijesak bez ičega","Samo uz rivu","U mulju"],"Gof stoji uz strukturu i jaku struju, pa ga treba tražiti iznad sika i olupina."]]}
+];
+const PRAV=[
+["Koliko ulova smije dnevno zadržati jedan rekreacijski ribolovac?",["Do 5 kg ribe i drugih morskih organizama","Do 10 kg","Do 2 kg","Neograničeno"],"Zakon o morskom ribarstvu ograničava ulov na 5 kg po ribolovcu dnevno."],
+["Koliko pribora za veliku ribu smiješ koristiti istovremeno?",["Najviše dva","Najviše tri","Najviše pet","Neograničeno"],"Novi Pravilnik o sportskom i rekreacijskom ribolovu na moru (NN 48/2026) dopušta najviše dva pribora istovremeno; stari je dopuštao tri."],
+["Koja nosivost štapa ili role čini alat za veliku ribu?",["30 lb (13,6 kg) ili više","10 lb","5 kg","100 lb"],"Prema Pravilnik o sportskom i rekreacijskom ribolovu na moru (NN 48/2026), alat za veliku ribu ima štap ili rolu nosivosti 30 lb ili više."],
+["Od kada vrijedi kupljena jednodnevna dozvola?",["Najranije sat nakon kupnje, 24 sata","Od ponoći tog dana","Odmah po kupnji, do kraja tjedna","Od sljedećeg jutra"],"Dozvola vrijedi od trenutka koji odabereš, najranije sat nakon kupnje, pa je ne možeš kupiti tek kad te zaustave na moru."],
+["Koliko traje trodnevna dozvola?",["72 sata","Tri radna dana","Do nedjelje","48 sati"],"Jednodnevna dozvola traje 24 sata, trodnevna 72, a sedmodnevna 168 sati."],
+["Uz što vrijede dnevne i višednevne dozvole za sportski ribolov?",["Uz člansku iskaznicu HSŠRM","Uz vozačku dozvolu","Uz brodsku knjižicu","Ne treba ništa"],"Dozvole za sportski ribolov vrijede uz člansku iskaznicu Hrvatskog saveza za sportski ribolov na moru."],
+["Smije li se prodavati riba iz sportskog ribolova?",["Ne smije","Smije, bez ograničenja","Smije, do 5 kg","Smije samo na tržnici"],"Ulov iz sportskog i rekreacijskog ribolova ne smije se prodavati."],
+["Što treba za ribolov tuna, igluna i iglana?",["Posebnu dozvolu","Običnu dnevnu dozvolu","Ništa posebno","Samo prijavu lučkoj kapetaniji"],"Za tuna, igluna i iglana potrebna je posebna dozvola."],
+["Kako se smije pokretati plovilo u ribolovu ostima?",["Bez pogonskog motora","Bilo kojim motorom","Samo gliserom","Samo noću motorom"],"Novi Pravilnik o sportskom i rekreacijskom ribolovu na moru (NN 48/2026) zabranjuje pogonski motor za kretanje plovila u ribolovu ostima."],
+["Koja je najmanja dopuštena veličina zubaca?",["30 cm","18 cm","45 cm","15 cm"],"Prema Pravilnik o zaštiti riba i drugih morskih organizama (NN 64/2023) zubatac mora imati najmanje 30 cm."],
+["Koja je najmanja dopuštena veličina brancina (lubina)?",["25 cm","15 cm","40 cm","10 cm"],"Prema Pravilnik o zaštiti riba i drugih morskih organizama (NN 64/2023) brancin mora imati najmanje 25 cm."],
+["Koja je najmanja dopuštena veličina pagara?",["18 cm","30 cm","12 cm","45 cm"],"Prema Pravilnik o zaštiti riba i drugih morskih organizama (NN 64/2023) pagar mora imati najmanje 18 cm (ranije je bilo 30 cm)."],
+["Koja je najmanja dopuštena veličina gofa?",["45 cm","25 cm","18 cm","60 cm"],"Prema Pravilnik o zaštiti riba i drugih morskih organizama (NN 64/2023) gof mora imati najmanje 45 cm."],
+["Koja je najmanja dopuštena veličina palamide?",["40 cm","18 cm","25 cm","60 cm"],"Prema Pravilnik o zaštiti riba i drugih morskih organizama (NN 64/2023) palamida mora imati najmanje 40 cm."],
+["Koja je najmanja dopuštena veličina šaraga?",["23 cm","12 cm","35 cm","8 cm"],"Prema Pravilnik o zaštiti riba i drugih morskih organizama (NN 64/2023) šarag mora imati najmanje 23 cm."],
+["Koja je najmanja dopuštena veličina škarpine?",["25 cm","15 cm","40 cm","10 cm"],"Prema Pravilnik o zaštiti riba i drugih morskih organizama (NN 64/2023) škarpina (škrpina) mora imati najmanje 25 cm."],
+["Koja je najmanja dopuštena veličina skuše?",["18 cm","10 cm","25 cm","30 cm"],"Prema Pravilnik o zaštiti riba i drugih morskih organizama (NN 64/2023) skuša mora imati najmanje 18 cm."],
+["Što učiniti s ribom manjom od najmanje dopuštene veličine?",["Odmah je vratiti u more","Zadržati ako je uginula","Zadržati za mamac","Prodati"],"Riba ispod minimalne veličine ne smije se zadržati: odmah se vraća u more."]];
+// ---- etape plovidbe (kao ruta na Dokle?, ali uz Jadran) ----
+const PORT=["Umag","Pula","Mali Lošinj","Zadar","Šibenik","Split","Milna (Brač)","Hvar","Komiža (Vis)","Svetac","Jabuka"];
+const NM=[40,35,45,40,45,12,15,30,14,13];
+const PU=["u Umag","u Pulu","u Mali Lošinj","u Zadar","u Šibenik","u Split","u Milnu","u Hvar","u Komižu","na Svetac","na Jabuku"],PG=["Umaga","Pule","Malog Lošinja","Zadra","Šibenika","Splita","Milne","Hvara","Komiže","Sveca","Jabuke"];
+const TIME=i=>i<3?35:i<7?30:25;
+const TIER=i=>i<3?["Amater","a","#4cc3cf"]:i<7?["Ribolovac","r","#5fd39a"]:["Profesionalac","p","#ff7a45"];
+const MJ=["siječnju","veljači","ožujku","travnju","svibnju","lipnju","srpnju","kolovozu","rujnu","listopadu","studenom","prosincu"];
+const AK={Lignja:"lignje",Sipa:"sipu",Hobotnica:"hobotnicu",Brancin:"brancina",Orada:"oradu",Zubatac:"zubaca",Pagar:"pagra",Arbun:"arbuna","Šarag":"šaraga","Škarpina":"škarpinu",Lica:"licu","Skuša":"skuše",Tunj:"tunja",Palamida:"palamidu",Gof:"gofa",Luc:"luca",Lampuga:"lampugu",Ugor:"ugora"};
+const ak=s=>AK[s.n]||s.n.toLowerCase();
+const DOBA=["noću","u zoru","danju","u sumrak"];
+const TLAK=["kad tlak brzo pada","kad tlak lagano pada","kad je tlak stabilan","kad tlak lagano raste","kad tlak brzo raste"];
+const $=id=>document.getElementById(id);
+let R=Math.random;
+const rnd=a=>a[Math.floor(R()*a.length)];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const uniq=a=>[...new Set(a)];
+const first=t=>{t=String(t);const m=t.match(/^.*?[.;](\s|$)/);return (m?m[0]:t).replace(/[.;]\s*$/,"").trim()};
+const argmaxU=a=>{const m=Math.max(...a);return a.filter(v=>v===m).length===1?a.indexOf(m):-1};
+// ---- pitanja iz podataka GOF 2019 ----
+const GEN={
+ tech(){const s=rnd(SP),su=SU[s.n]||{},ks=Object.keys(su).sort((x,y)=>su[y]-su[x]);if(!ks.length||(ks[1]&&su[ks[1]]===su[ks[0]]))return null;
+  const bad=Object.keys(TE).filter(k=>!(k in su));if(bad.length<3)return null;
+  return{t:`Koja je najbolja tehnika za ${ak(s)} s broda?`,a:[TE[ks[0]].n,...shuf(bad).slice(0,3).map(k=>TE[k].n)],e:s.te}},
+ fish(){const k=rnd(Object.keys(TE)),yes=SP.filter(s=>(SU[s.n]||{})[k]===1),no=SP.filter(s=>!(k in (SU[s.n]||{})));if(!yes.length||no.length<3)return null;const s=rnd(yes);
+  return{t:`Koja se riba najčešće lovi tehnikom „${TE[k].n}”?`,a:[s.n,...shuf(no).slice(0,3).map(x=>x.n)],e:`${s.n}: ${s.te}`}},
+ doba(){const s=rnd(SP),i=argmaxU(s.t);if(i<0)return null;
+  return{t:`Kada je, prema GOF ocjeni, najbolje loviti ${ak(s)}?`,a:[DOBA[i],...DOBA.filter((_,k)=>k!==i)],e:`${s.n} najbolje radi ${DOBA[i]}. ${s.tip}`}},
+ sezona(){const s=rnd(SP),m=Math.max(...s.s),best=s.s.map((v,i)=>v===m?i:-1).filter(i=>i>=0),low=s.s.map((v,i)=>v<=.3?i:-1).filter(i=>i>=0);if(low.length<3)return null;const c=rnd(best);
+  return{t:`U kojem je mjesecu sezona za ${ak(s)} na vrhuncu?`,a:[MJ[c],...shuf(low).slice(0,3).map(i=>MJ[i])],e:`Vrhunac je u ${best.map(i=>MJ[i]).join(", ")}. ${s.tip}`}},
+ dubina(){const s=rnd(SP),o=uniq(SP.filter(x=>x.d!==s.d).map(x=>x.d));if(o.length<3)return null;
+  return{t:`Na kojoj se dubini najčešće lovi ${s.n.toLowerCase()}?`,a:[s.d,...shuf(o).slice(0,3)],e:`${s.n}: ${first(s.h)}.`}},
+ mamac(){const s=rnd(SP),b=BAIT[s.n];if(!b)return null;const o=uniq(SP.filter(x=>x.n!==s.n&&BAIT[x.n]&&BAIT[x.n][0]!==b[0]).map(x=>first(BAIT[x.n][0])));
+  return{t:`Koji je dobar prirodni mamac za ${ak(s)}?`,a:[first(b[0]),...shuf(o).slice(0,3)],e:`${s.n}: ${b[0]}.`}},
+ sonder(){const s=rnd(SP);if(!s.so)return null;const o=uniq(SP.filter(x=>x.n!==s.n&&x.so).map(x=>first(x.so)));
+  return{t:`Što na sonderu tražiš kad loviš ${ak(s)}?`,a:[first(s.so),...shuf(o).slice(0,3)],e:s.so}},
+ umjetni(){const s=rnd(SP),b=BAIT[s.n];if(!b||b[1]==="–"||/^Rijetko/.test(b[1]))return null;const o=uniq(SP.filter(x=>x.n!==s.n&&BAIT[x.n]&&BAIT[x.n][1]!=="–"&&!/^Rijetko/.test(BAIT[x.n][1])&&BAIT[x.n][1]!==b[1]).map(x=>first(BAIT[x.n][1])));
+  return{t:`Koja je umjetna varalica dobar izbor za ${ak(s)}?`,a:[first(b[1]),...shuf(o).slice(0,3)],e:`${s.n}: ${b[1]}.`}},
+ udica(){const s=rnd(SP),b=BAIT[s.n];if(!b)return null;const o=uniq(SP.filter(x=>x.n!==s.n&&BAIT[x.n]&&BAIT[x.n][2]!==b[2]).map(x=>BAIT[x.n][2]));
+  return{t:`Koja udica i predvez odgovaraju za ${ak(s)}?`,a:[b[2],...shuf(o).slice(0,3)],e:`${s.n}: ${b[2]}.`}},
+ more(){const s=rnd(SP),r=SST[s.n];if(!r)return null;const c=`${r[1]}–${r[2]} °C`,o=uniq(Object.values(SST).map(x=>`${x[1]}–${x[2]} °C`).filter(x=>x!==c));
+  return{t:`Pri kojoj je temperaturi mora najbolje loviti ${ak(s)}?`,a:[c,...shuf(o).slice(0,3)],e:`Prema GOF-u ${s.n.toLowerCase()} najbolje grize pri ${c}, a ispod ${r[0]} °C slabo grize.`}},
+ dno(){const s=rnd(SP),b=BD[s.n];if(!b||!b.length)return null;const o=BOTN.filter((_,i)=>!b.includes(i));if(o.length<3)return null;
+  return{t:`Koje je dno najbolje za ${ak(s)}?`,a:[BOTN[b[0]],...shuf(o).slice(0,3)],e:`Za ${ak(s)} GOF preporučuje: ${b.map(i=>BOTN[i].toLowerCase()).join(", ")}.`}},
+ tlak(){const s=rnd(SP),i=argmaxU(s.p);if(i<0)return null;
+  return{t:`Prema GOF pravilima, kada ${s.n.toLowerCase()} najbolje grize?`,a:[TLAK[i],...shuf(TLAK.filter((_,k)=>k!==i)).slice(0,3)],e:`${s.n} najbolje grize ${TLAK[i]}.`}}};
+const POOL={lako:["tech","fish","doba","sezona"],srednje:["sezona","dubina","mamac","sonder","doba"],tesko:["umjetni","udica","more","dno","tlak","sonder"]};
+function gen(level,n,used){const out=[];let guard=0;while(out.length<n&&guard++<300){const q=GEN[rnd(POOL[level])]();if(!q||new Set(q.a).size<3||used.has(q.t))continue;used.add(q.t);out.push({t:q.t,a:three(q.a),e:q.e})}return out}
+const three=a=>{const w=uniq(a.slice(1)).filter(x=>x!==a[0]);return shuf([{x:a[0],ok:true},...shuf(w).slice(0,2).map(x=>({x,ok:false}))])};
+const prv=(n,used)=>shuf(PRAV).filter(q=>!used.has(q[0])).slice(0,n).map(q=>(used.add(q[0]),{t:q[0],a:three(q[1]),e:q[2]}));
+const cur=(i,n,used)=>shuf(LV[i].q).filter(q=>!used.has(q[0])).slice(0,n).map(q=>(used.add(q[0]),{t:q[0],a:three(q[1]),e:q[2]}));
+// ---- raspoznavanje ribljih vrsta (lagana pitanja) ----
+const RIBE=[["Koja riba ima zlatnu prugu između očiju?", ["Orada", "Fratar", "Ugor", "Skuša"], "Orada je dobila ime po zlatnoj prugi (lat. aurata = zlatna) između očiju."], ["Koja riba ima crnu mrlju na repnom dršku i tanke okomite pruge po tijelu?", ["Šarag", "Zubatac", "Brancin", "Iglica"], "Šarag ima tanke tamne okomite pruge i crnu mrlju pred repom."], ["Koja riba ima dvije široke tamne okomite pruge: jednu iza glave i jednu pred repom?", ["Fratar", "Orada", "Lubin", "Tunj"], "Fratar se lako prepozna po dvije tamne pruge, iza glave i na repnom dršku."], ["Koja riba ima crnu mrlju obrubljenu bijelim na repnom dršku i velike oči?", ["Ušata", "Kirnja", "Gof", "Ugor"], "Ušata ima veliku crnu mrlju s bijelim obrubom pred repom i krupne oči."], ["Koja riba ima tamne valovite pruge na zelenoplavim leđima?", ["Skuša", "Srdela", "Salpa", "Škrpina"], "Skuša ima prepoznatljive tamne valovite (cik-cak) pruge po leđima."], ["Koja riba ima kose tamne pruge na leđima i srodnica je tuni?", ["Palamida", "Iglica", "Ugor", "Ušata"], "Palamida ima kose tamne pruge po leđima i pripada porodici tuna."], ["Koja riba ima dug kljun poput igle i zelenkaste kosti?", ["Iglica", "Ugor", "Skuša", "Kirnja"], "Iglica ima izduženo tijelo, kljun pun sitnih zuba i zelene kosti."], ["Koja crvenkasta riba ima bodlje na glavi i perajama i odlično se skriva na dnu?", ["Škrpina", "Gof", "Orada", "Srdela"], "Škrpina ima otrovne bodlje i krije se na kamenitom dnu. Pazite pri vađenju s udice!"], ["Koja riba ima zmijoliko tijelo bez ljusaka i živi u rupama?", ["Ugor", "Salpa", "Ovčica", "Palamida"], "Ugor je dug i zmijolik, bez ljusaka, i danju se skriva u rupama."], ["Koja siva riba ima zlatnožute uzdužne pruge i hrani se algama?", ["Salpa", "Zubatac", "Brancin", "Tunj"], "Salpa ima zlatne uzdužne pruge i biljojed je, jede alge."], ["Koja krupna smeđa riba s debelim usnama i svijetlim mrljama živi u rupama na stijenama?", ["Kirnja", "Ušata", "Skuša", "Iglica"], "Kirnja je masivna, smeđa sa svijetlim mrljama i drži se svoje rupe."], ["Koja riba ima snažne očnjake sprijeda u čeljusti i može narasti preko 10 kg?", ["Zubatac", "Salpa", "Ušata", "Srdela"], "Zubatac je dobio ime po snažnim zubima. To je jedan od najjačih priobalnih grabežljivaca."], ["Koja riba ima tamnu kosu prugu preko oka i žućkastu uzdužnu prugu po boku?", ["Gof", "Ovčica", "Ugor", "Škrpina"], "Gof (orhan) ima tamnu prugu preko oka i jantarnu uzdužnu prugu po boku."], ["Koja riba ima tupu, gotovo okomitu glavu i dugu leđnu peraju cijelom dužinom tijela?", ["Lampuga", "Skuša", "Šarag", "Kirnja"], "Lampuga ima dugu leđnu peraju od glave do repa, a mužjaci imaju gotovo ravno čelo."], ["Koja je najveća riba iz porodice tuna u Jadranu, tamnoplavih leđa i srebrnih bokova?", ["Tunj", "Gof", "Brancin", "Orada"], "Tunj (plavoperajna tuna) najveća je riba ove porodice u Jadranu."], ["Koja riba ima valovite crte na stražnjem dijelu leđa i nekoliko tamnih točaka ispod prsne peraje?", ["Luc", "Ugor", "Salpa", "Fratar"], "Luc ima valovite tamne crte na leđima i par tamnih točaka ispod prsne peraje."], ["Koja srebrna riba ima šest do osam tamnih okomitih pruga i živi na pjeskovitom dnu?", ["Ovčica", "Kirnja", "Iglica", "Tunj"], "Ovčica je srebrna s tamnim okomitim prugama i drži se pjeskovitog dna."], ["Koja mala srebrna riba zelenkastih leđa živi u velikim jatima i jede plankton?", ["Srdela", "Gof", "Škrpina", "Zubatac"], "Srdela je mala plava riba koja živi u velikim jatima i jede plankton."], ["Koja srebrna riba izduženog tijela ima dvije leđne peraje i zove se još lubin?", ["Brancin", "Ušata", "Salpa", "Fratar"], "Brancin se u mnogim krajevima zove lubin. Ima dvije odvojene leđne peraje."], ["Koja plosnata riba ima obje oči na istoj strani glave?", ["List", "Kirnja", "Skuša", "Gof"], "List je plosnata riba: leži na boku na pijesku, a obje oči su mu na gornjoj strani."]];
+const rib=(n,used)=>shuf(RIBE).filter(q=>!used.has(q[0])).slice(0,n).map(q=>(used.add(q[0]),{t:q[0],a:three(q[1]),e:q[2]}));
+// ---- već viđena pitanja se ne ponavljaju dok se ne potroše sva ----
+let SEEN=[];try{SEEN=JSON.parse(localStorage.getItem("gof_kviz_seen")||"[]")}catch(e){}
+const seenAdd=t=>{if(SEEN.includes(t))return;SEEN.push(t);if(SEEN.length>800)SEEN=SEEN.slice(-800);try{localStorage.setItem("gof_kviz_seen",JSON.stringify(SEEN))}catch(e){}};
+const seenReset=()=>{SEEN=[];try{localStorage.removeItem("gof_kviz_seen")}catch(e){}};
+function buildLevel(i){const u=new Set(SEEN);const g=i<5?gen("lako",4,u):i<9?[...gen("srednje",2,u),...gen("lako",2,u)]:[...gen("srednje",3,u),...gen("lako",1,u)];const c=i===9?[...cur(i,2,u),...prv(2,u)]:i>=3?[...cur(i,3,u),...prv(1,u)]:cur(i,4,u);const r=rib(i<3?2:1,u);let a=[...c,...g.slice(0,g.length-r.length),...r];const n=QN[i];if(a.length<n)a=[...a,...gen(i<5?"lako":"srednje",n-a.length,u)];if(a.length<n){seenReset();const u2=new Set(a.map(q=>q.t));a=[...a,...gen(i<5?"lako":"srednje",n-a.length,u2)];if(a.length<n)a=[...a,...cur(i,n-a.length,u2)]}return shuf(a).slice(0,n)}
+// broj pitanja po etapi: u početku manje, pa postupno više
+const QN=[3,3,4,4,5,5,6,7,8,10];
+
+// ---- zvuk: proklizavanje kočnice / namotavanje role i pljusak ----
+// Zvukovi se izračunaju u WAV i puštaju kao obični audio zapis (radi i na iPhoneu).
+let SOUND=true;try{SOUND=localStorage.getItem("gof_kviz_zvuk")!=="0"}catch(e){}
+const SNDS=[
+ {id:"rola",n:"Rola i pljusak"},
+ {id:"kocnica",n:"Kočnica popušta"},
+ {id:"velika",n:"Velika riba"},
+ {id:"trzaji",n:"Trzaji"},
+ {id:"multi",n:"Multiplikator"},
+ {id:"spin",n:"Spin rola"},
+ {id:"rnd",n:"Nasumično"}];
+let SNDSEL="rnd";try{const v=localStorage.getItem("gof_kviz_zvuk_vrsta2");if(v&&SNDS.some(x=>x.id===v))SNDSEL=v}catch(e){}
+const SR=22050;
+// jedan klik čegrtaljke: šum + metalni ton, kratko titra
+function click(d,st,f,amp,dur,noise){const n=Math.floor(dur*SR);for(let j=0;j<n;j++){const i=st+j;if(i<0||i>=d.length)break;const env=Math.exp(-j/(n*.2));d[i]+=((Math.random()*2-1)*noise+Math.sin(2*Math.PI*f*j/SR)*(1-noise)+Math.sin(2*Math.PI*f*1.47*j/SR)*.3)*amp*env}}
+// niz klikova; rate(p) = klikova u sekundi, vol(p) = glasnoća, p = 0..1 kroz trajanje
+function ratchet(d,t0,dur,rate,vol,f,fj,cd,noise){let t=0;while(t<dur){const p=t/dur;click(d,Math.floor((t0+t)*SR),f*(1+(Math.random()-.5)*fj),vol(p),cd,noise);t+=1/Math.max(4,rate(p))*(1+(Math.random()-.5)*.25)}return t0+dur}
+// zujanje strune kroz vodilice dok riba vuče
+function hum(d,t0,dur,f,amp,rate){let ph=0;const n=Math.floor(dur*SR);for(let j=0;j<n;j++){const p=j/n,i=Math.floor(t0*SR)+j;if(i>=d.length)break;ph+=2*Math.PI*f*(1+.04*Math.sin(p*20))/SR;const env=Math.min(1,j/(SR*.05))*Math.min(1,(n-j)/(SR*.08));d[i]+=Math.sin(ph)*amp*env*(rate?Math.min(1,rate(p)/40):1)}}
+function splash(d,t0,big){const s0=Math.floor(t0*SR),sn=Math.floor((big?.75:.55)*SR);let y=0;
+ for(let j=0;j<sn;j++){const p=j/sn,cut=.55-.48*p,env=(j<SR*.012?j/(SR*.012):1)*Math.exp(-p*5);y+=cut*((Math.random()*2-1)-y);const i=s0+j;if(i<d.length)d[i]+=y*(big?2:1.6)*env}
+ for(let k=0;k<(big?6:4);k++){const st=s0+Math.floor((.12+k*.08+Math.random()*.04)*SR),n=Math.floor(.07*SR),f0=900+Math.random()*700,f1=1800+Math.random()*600;let ph=0;
+  for(let j=0;j<n;j++){const i=st+j;if(i>=d.length)break;const f=f0*Math.pow(f1/f0,Math.min(1,j/(n*.7)));ph+=2*Math.PI*f/SR;d[i]+=Math.sin(ph)*.22*Math.exp(-j/(n*.25))}}}
+function synth(id){
+ const LEN={promasaj:1.5,puk:1.5,otkacila:1.6,tuba:1.5,rola:1.7,kocnica:2.0,velika:2.9,trzaji:2.2,multi:2.0,spin:1.9}[id]||2;const d=new Float32Array(Math.floor(SR*LEN));let t;
+ if(id==="promasaj"){ // riba pobjegne: kratko zazuji kočnica, struna pukne, dva tužna tona
+  t=ratchet(d,.02,.32,p=>70+p*40,p=>.35*(p<.15?p/.15:1),3000,.15,.011,.6);
+  const s0=Math.floor((t+.02)*SR),n=Math.floor(.09*SR);let y=0;for(let j=0;j<n;j++){const i=s0+j,env=Math.exp(-j/(n*.12));y=.5*y+(Math.random()*2-1);d[i]+=(y*.5+Math.sin(2*Math.PI*(1800-j*8)*j/SR)*.6)*env*1.3}
+  let ph=0;const w0=s0+n,wn=Math.floor(.25*SR);for(let j=0;j<wn;j++){const p=j/wn;ph+=2*Math.PI*(1400-1100*p)/SR;d[w0+j]+=Math.sin(ph)*.25*(1-p)*(j<200?j/200:1)}
+  [[.62,392,.32],[.95,262,.5]].forEach(([st,f,du])=>{const a=Math.floor(st*SR),m=Math.floor(du*SR);let q=0;for(let j=0;j<m;j++){const p=j/m,i=a+j;if(i>=d.length)break;q+=2*Math.PI*f*(1-.06*p)/SR;const env=Math.min(1,j/(SR*.015))*Math.pow(1-p,1.6);d[i]+=(Math.sin(q)+.35*Math.sin(2*q)+.15*Math.sin(3*q))*.4*env}})}
+ else if(id==="puk"){ // kratko povuče, struna pukne (pink!), riba pobjegne
+  t=ratchet(d,.02,.45,p=>40+p*80,p=>.5*(p<.15?p/.15:1),3000,.15,.012,.6);
+  const st=Math.floor((t+.02)*SR),n=Math.floor(.5*SR);for(let j=0;j<n;j++){const e=Math.exp(-j/(SR*.09));const i=st+j;if(i<d.length)d[i]+=(Math.sin(2*Math.PI*1850*j/SR)*.7+Math.sin(2*Math.PI*2790*j/SR)*.35+(j<SR*.004?(Math.random()*2-1):0))*e}
+  wah(d,t+.35,[392,330],.28,.32)}
+ else if(id==="otkacila"){ // kočnica naglo stane, labava struna, mali pljusak bijega
+  t=ratchet(d,.02,.6,p=>70-p*20,p=>.5*(p<.1?p/.1:1),2800,.15,.012,.6);splash(d,t+.08);wah(d,t+.45,[349,294],.3,.3)}
+ else if(id==="tuba"){ // tužni silazni ton „ua-ua-uaaa”
+  wah(d,.03,[311,294,277],.3,.33,true)}
+ else if(id==="rola"){ // namotavanje: klikovi sve brži pa sporiji
+  t=.02;for(let k=0;k<26;k++){click(d,Math.floor(t*SR),2600+Math.random()*600,.6,.018,.55);t+=.026+.022*Math.abs(k/26-.35)}splash(d,t+.05)}
+ else if(id==="kocnica"){ // riba povuče, kočnica zazuji zzzzz i smiri se
+  t=ratchet(d,.02,1.15,p=>p<.1?20+p*600:80-p*45,p=>.55*(p<.08?p/.08:1)*(1-p*.4),3100,.15,.012,.65);hum(d,.02,1.15,420,.05);splash(d,t+.12)}
+ else if(id==="velika"){ // dugo odmotavanje, glavom trese: brzina pulsira
+  t=ratchet(d,.02,2.05,p=>70+35*Math.sin(p*Math.PI*7)-p*25,p=>.5*(p<.05?p/.05:1)*(.8+.2*Math.sin(p*Math.PI*7)),2700,.18,.013,.6);hum(d,.02,2.05,330,.06);splash(d,t+.08,true)}
+ else if(id==="trzaji"){ // zzt – zzt – zzzzt
+  t=.02;[[.22,75],[.18,70],[.32,85],[.5,95]].forEach(([du,r],k)=>{t=ratchet(d,t,du,p=>r*(1-p*.3),p=>.55*(p<.1?p/.1:1)*(1-p*.5),3000+k*120,.15,.011,.6)+.13});splash(d,t)}
+ else if(id==="multi"){ // multiplikator: niža, tvrđa, metalna čegrtaljka
+  t=ratchet(d,.02,1.3,p=>p<.15?12+p*250:50-p*25,p=>.6*(p<.06?p/.06:1)*(1-p*.35),1500,.08,.02,.4);hum(d,.02,1.3,220,.05);splash(d,t+.1)}
+ else if(id==="spin"){ // spin rola: mekši, brzi zujavi klikovi, kočnica na kalemu
+  t=ratchet(d,.02,1.05,p=>110-p*50,p=>.4*(p<.1?p/.1:1)*(1-p*.4),4200,.25,.008,.75);hum(d,.02,1.05,620,.035);splash(d,t+.15)}
+ let mx=0;for(let i=0;i<d.length;i++)mx=Math.max(mx,Math.abs(d[i]));const g=(mx>0?.9/mx:1)*(id==="tuba"?.3:1),len=d.length;
+ const buf=new ArrayBuffer(44+len*2),v=new DataView(buf),w=(o,str)=>{for(let i=0;i<str.length;i++)v.setUint8(o+i,str.charCodeAt(i))};
+ w(0,"RIFF");v.setUint32(4,36+len*2,true);w(8,"WAVE");w(12,"fmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,SR,true);v.setUint32(28,SR*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,"data");v.setUint32(40,len*2,true);
+ for(let i=0;i<len;i++)v.setInt16(44+i*2,Math.max(-1,Math.min(1,d[i]*g))*32767,true);
+ return mkSnd(buf);
+}
+// silazni „ua-ua” ton (trubica)
+function wah(d,t0,notes,dur,amp,longLast){let ph=0;notes.forEach((f,k)=>{const L=(longLast&&k===notes.length-1)?dur*2.2:dur,n=Math.floor(L*SR),st=Math.floor((t0+k*dur*1.05)*SR);for(let j=0;j<n;j++){const i=st+j;if(i>=d.length)break;const p=j/n,ff=f*(1-(k===notes.length-1?.06*p:0))*(1+.012*Math.sin(2*Math.PI*5.5*j/SR));ph+=2*Math.PI*ff/SR;const env=Math.min(1,j/(SR*.03))*Math.min(1,(n-j)/(SR*.06))*(.6+.4*Math.min(1,p*4));let v=0;for(let h=1;h<=6;h++)v+=Math.sin(ph*h)/(h*h*.7+.3)*(h%2?1:.6);d[i]+=v*amp*env*.5}})}
+// ---- reprodukcija: Web Audio (radi i kad stranica ne smije puštati audio zapise), inače <audio> ----
+let CTX=null;const BUFS={},ABUF={};
+function unlockAudio(){try{if(!CTX){const C=window.AudioContext||window.webkitAudioContext;if(C)CTX=new C()}
+ if(CTX&&CTX.state!=="running")CTX.resume().catch(()=>{});
+ if(CTX&&!unlockAudio.done){const b=CTX.createBuffer(1,1,22050),s=CTX.createBufferSource();s.buffer=b;s.connect(CTX.destination);s.start(0);unlockAudio.done=1}}catch(e){}}
+["pointerdown","touchstart","touchend","mousedown","keydown","click"].forEach(ev=>document.addEventListener(ev,unlockAudio,true));
+function mkSnd(buf){const u=URL.createObjectURL(new Blob([buf],{type:"audio/wav"}));try{const v=new DataView(buf),n=(buf.byteLength-44)/2,f=new Float32Array(n);for(let i=0;i<n;i++)f[i]=v.getInt16(44+i*2,true)/32768;BUFS[u]=f}catch(e){}return u}
+function playUrl(u,el){unlockAudio();
+ if(CTX&&CTX.state==="running"&&BUFS[u]){try{if(!ABUF[u]){const f=BUFS[u],b=CTX.createBuffer(1,f.length,SR);b.getChannelData(0).set(f);ABUF[u]=b}
+  const s=CTX.createBufferSource();s.buffer=ABUF[u];s.connect(CTX.destination);s.start(0);return{stop(){try{s.stop()}catch(e){}}}}catch(e){}}
+ try{const a=el||new Audio(u);try{a.pause();a.currentTime=0}catch(e){}const p=a.play();if(p&&p.catch)p.catch(()=>{});return{stop(){try{a.pause();a.currentTime=0}catch(e){}}}}catch(e){return null}}
+const SFX={};
+function sfx(id){if(!SFX[id]){try{const u=synth(id),a=new Audio(u);a.preload="auto";SFX[id]={u,a}}catch(e){return null}}return SFX[id]}
+try{sfx(SNDSEL==="rnd"?"kocnica":SNDSEL);sfx("promasaj")}catch(e){}
+function playSnd(id){const s=sfx(id);if(!s)return;playUrl(s.u,s.a)}
+function reelAndSplash(){if(!SOUND)return;const ids=SNDS.filter(x=>x.id!=="rnd").map(x=>x.id);playSnd(SNDSEL==="rnd"?ids[Math.floor(Math.random()*ids.length)]:SNDSEL)}
+const FAILS=["promasaj","puk","otkacila","tuba"];
+function failSnd(){if(SOUND)playSnd(FAILS[Math.floor(Math.random()*FAILS.length)])}
+function ac(){}
+// ---- odbrojavanje: kočnica role klikće sve brže kako ističe vrijeme ----
+function tickUrl(T){
+ // pravo proklizavanje kočnice: oštri kratki „tik” čegrtaljke s rezonancijom kućišta,
+ // brzina raste od pojedinačnih klikova do neprekidnog „zzzzz”, uz šum strune i zujanje kalema;
+ // riba vuče u naletima, pa brzina lagano pulsira
+ const n=Math.floor(SR*(T+.3)),d=new Float32Array(n);
+ const r1=3400+Math.random()*200,r2=5200+Math.random()*300;
+ let t=.12,ph=0,lp=0,hp=0,prev=0;
+ while(t<T){const p=t/T,surge=1+.22*Math.sin(2*Math.PI*(t*(.35+p*.9)))*(p>.15?1:p/.15);
+  const rate=(1.5+70*Math.pow(p,1.9))*surge,amp=(.25+.75*Math.pow(p,1.2))*(.85+Math.random()*.3);
+  const st=Math.floor(t*SR),L=Math.floor(.006*SR);
+  for(let j=0;j<L*3&&st+j<n;j++){const e=Math.exp(-j/(L*.35)),bod=Math.exp(-j/(L*.9));
+   d[st+j]+=((j<L*.25?(Math.random()*2-1)*.9:0)*e+Math.sin(2*Math.PI*r1*j/SR)*.55*bod+Math.sin(2*Math.PI*r2*j/SR)*.3*e)*amp}
+  t+=1/rate*(1+(Math.random()-.5)*.12)}
+ // šum strune kroz vodilice i zujanje kalema, rastu s brzinom
+ for(let i=0;i<n;i++){const tt=i/SR,p=Math.min(1,tt/T),k=Math.pow(p,2.2);if(k<.002)continue;
+  const w=Math.random()*2-1;lp+=.25*(w-lp);hp=lp-prev;prev=lp;
+  const f=90+380*Math.pow(p,1.6);ph+=2*Math.PI*f/SR;
+  d[i]+=hp*.35*k+(Math.sin(ph)*.6+Math.sin(ph*2)*.25)*.07*k}
+ let mx=0;for(let i=0;i<n;i++)mx=Math.max(mx,Math.abs(d[i]));const g=mx>0?.6/mx:1;
+ const len=n,buf=new ArrayBuffer(44+len*2),v=new DataView(buf),w=(o,str)=>{for(let i=0;i<str.length;i++)v.setUint8(o+i,str.charCodeAt(i))};
+ w(0,"RIFF");v.setUint32(4,36+len*2,true);w(8,"WAVE");w(12,"fmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,SR,true);v.setUint32(28,SR*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,"data");v.setUint32(40,len*2,true);
+ for(let i=0;i<len;i++)v.setInt16(44+i*2,Math.max(-1,Math.min(1,d[i]*g))*32767,true);
+ return mkSnd(buf);
+}
+const TICK={};let tickOn=null;
+function tickStart(T){tickStop();if(!SOUND)return;try{if(!TICK[T])TICK[T]=tickUrl(T);tickOn=playUrl(TICK[T])}catch(e){}}
+function tickStop(){if(tickOn){tickOn.stop();tickOn=null}}
+function drawSndPick(){const el=$("sndPick");if(!el)return;el.innerHTML=SNDS.map(x=>`<button type="button" data-s="${x.id}" class="${x.id===SNDSEL?"on":""}">${x.n}</button>`).join("")}
+const sndBtn=()=>{$("snd").textContent=SOUND?"🔊":"🔇";$("snd").setAttribute("aria-label",SOUND?"Isključi zvuk":"Uključi zvuk")};
+// ---- spremanje ----
+let S={best:{},daily:{}};try{S=Object.assign({best:{},daily:{}},JSON.parse(localStorage.getItem("gof_kviz2")||"{}"))}catch(e){}
+const save=()=>{try{localStorage.setItem("gof_kviz2",JSON.stringify(S))}catch(e){}};
+const passed=()=>Object.keys(S.best).filter(k=>S.best[k].stars>0).length;
+const sailed=()=>Object.values(S.best).reduce((a,b)=>a+(b.nm||0),0);
+const title=()=>{const p=passed();return p===0?["Početnik","a","#2a6f8a"]:p>=8?TIER(9):p>=4?TIER(5):TIER(0)};
+const show=v=>["vMap","vQ","vR"].forEach(x=>$(x).classList.toggle("hide",x!==v));
+const pad=n=>String(n).padStart(2,"0");
+const now=new Date(),todayKey=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`;
+const vessel=s=>s>=5?["gliser",1.25]:s>=3?["gumenjak",1.1]:["pasara",1];
+function hud(t,s,sub){$("hudT").innerHTML=t;$("hudS").innerHTML=`${s}<small>${sub}</small>`}
+function map(){
+ R=Math.random;
+ const p=passed(),t=title(),need=p<4?4:p<8?8:10;
+ hud(`Ribolovac<small>kviz GOF 2019</small>`,Math.round(sailed()),"NM preplovljeno");
+ const d=S.daily[todayKey];
+ $("rank").innerHTML=`<div class="b" style="background:${t[2]}">${p}</div><div style="flex:1"><p>Tvoja titula</p><strong>${t[0]}</strong><p>${p}/10 etapa · ${p<10?`do sljedeće titule još ${need-p}`:"stigao si na Jabuku!"}</p><div class="bar"><i style="width:${p*10}%"></i></div></div>`;
+ const nx=nextLv();
+ $("playBox").innerHTML=(nx>=0?`<button class="bigplay" data-i="${nx}" type="button"><span class="pl">▶</span><span><b>Igraj ${nx+1}. etapu</b><small>${PORT[nx]} → ${PORT[nx+1]} · ${QN[nx]} pitanja</small></span></button>`:"")+`<button class="dailyBig" data-d="1" type="button"><span class="ic">${d?"✓":"🎣"}</span><span><b>Dnevni ulov</b><small>${d?`danas: ${d.ok}/${d.n||8} · ${d.str}`:`${dailyN()} pitanja, kao na tvojoj etapi`}</small></span><span class="go2">IGRAJ</span></button>`;
+ let html="",last="";
+ LV.forEach((l,i)=>{const tr=TIER(i);if(tr[0]!==last){html+=`<div class="tier">${tr[0]} · etape ${i<3?"1–3":i<7?"4–7":"8–10"}</div>`;last=tr[0]}
+  const b=S.best[i]||{},open=i===0||(S.best[i-1]&&S.best[i-1].stars>0);
+  html+=`<button data-i="${i}" ${open?"":"disabled"} class="${i===nx?"nxt":""}"><span class="n ${tr[1]}">${open?i+1:"🔒"}</span><span><b>${PORT[i]} → ${PORT[i+1]}</b><small>${l.n} · ${QN[i]} pitanja · oko ${NM[i]} NM · ${TIME(i)} s${b.nm?` · najbolje ${Math.round(b.nm)} NM`:""}</small></span><span class="st">${i===nx?`<span class="pill">IGRAJ ▶</span>`:b.stars?"★".repeat(b.stars)+"☆".repeat(3-b.stars):open?`<span class="pill sec">igraj</span>`:""}</span></button>`});
+ $("lvls").innerHTML=html;$("route").innerHTML=routeSVG(p);show("vMap");
+}
+let G=null,tm=null;
+function start(i){R=Math.random;G={mode:"lv",i,qs:buildLevel(i),k:0,ok:0,nm:0,streak:0,baits:3,T:TIME(i),leg:NM[i],marks:[]};show("vQ");ask()}
+function seeded(str){let h=1779033703^str.length;for(let i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19}return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return((h^=h>>>16)>>>0)/4294967296}}
+function nextLv(){for(let i=0;i<10;i++){const open=i===0||(S.best[i-1]&&S.best[i-1].stars>0);if(open&&!(S.best[i]&&S.best[i].stars>0))return i}return -1}
+// Dnevni ulov ima onoliko pitanja koliko i etapa do koje si stigao
+function dailyN(){const nx=nextLv();return QN[nx>=0?nx:9]}
+function startDaily(){
+ const d=S.daily[todayKey];
+ R=d?Math.random:seeded("gof"+todayKey);const u=new Set(d?SEEN:[]);
+ let qs=[...gen("lako",3,u),...rib(1,u),...gen("srednje",2,u),...cur(Math.floor(R()*10),1,u),...prv(1,u)];
+ if(qs.length<8){seenReset();const u2=new Set(qs.map(q=>q.t));qs=[...qs,...gen("lako",8-qs.length,u2)]}
+ G={mode:"day",i:-1,qs:shuf(qs).slice(0,dailyN()),k:0,ok:0,nm:0,streak:0,baits:99,T:25,leg:80,marks:[]};R=Math.random;show("vQ");ask();
+}
+// ---- štap se savija dok ističe vrijeme (riba sve jače vuče), pa se na odgovor ispravi ----
+let rodRaf=0,rodK=0;
+function bendRod(k){const r=$("rod"),l=$("line");if(!r||!l)return;k=Math.max(-.25,Math.min(1.15,k));
+ const sh=k>.65?(Math.random()-.5)*3.2*(k-.65)/.35:0;
+ const tx=300-12*k+sh,ty=30+44*Math.pow(Math.max(0,k),1.4)+sh*.6-6*Math.min(0,k),cx=276+2*k,cy=48-3*k;
+ r.setAttribute("d",`M236 78 Q${cx.toFixed(1)} ${cy.toFixed(1)} ${tx.toFixed(1)} ${ty.toFixed(1)}`);
+ r.setAttribute("stroke-width",(3-.6*Math.max(0,k)).toFixed(2));
+ l.setAttribute("d",`M${tx.toFixed(1)} ${ty.toFixed(1)} L300 150`);l.setAttribute("opacity",(.8+.2*Math.max(0,k)).toFixed(2))}
+function rodStart(){cancelAnimationFrame(rodRaf);const t0=G.t0,T=G.T;let next=t0+300+Math.random()*500,ts=0,ta=0;
+ // riba trza: kratki oštri povlače vrha štapa, sve jači i češći kako vrijeme ističe
+ const loop=()=>{if(!G||G.t0!==t0)return;const now=Date.now();rodK=Math.min(1,(now-t0)/1000/T);
+  if(now>=next){ts=now;ta=.25+.3*rodK+Math.random()*.12;next=now+(1100-750*rodK)*(.6+Math.random()*.8)}
+  const dt=(now-ts)/1000,tug=ts&&dt<.7?ta*Math.exp(-dt/.13)*(dt<.04?dt/.04:1)*Math.cos(dt*28):0;
+  bendRod(rodK*.85+tug);if(rodK<1)rodRaf=requestAnimationFrame(loop)};loop()}
+function rodRelease(){cancelAnimationFrame(rodRaf);const k0=rodK,s=performance.now();
+ const loop=()=>{const p=(performance.now()-s)/650;if(p>=1){rodK=0;bendRod(0);return}
+  bendRod(k0*Math.exp(-4*p)*Math.cos(p*Math.PI*3.2));rodRaf=requestAnimationFrame(loop)};loop()}
+function fishReset(){const f=$("fishIn");f.classList.remove("fishUp","fishAway");void f.getBoundingClientRect()}
+function head(){return G.mode==="day"?`Dnevni ulov<small>${now.toLocaleDateString("hr-HR")}</small>`:`${PORT[G.i]} → ${PORT[G.i+1]}<small>${TIER(G.i)[0]} · ${vessel(G.streak)[0]}</small>`}
+function ask(){
+ const q=G.qs[G.k];seenAdd(q.t);fishReset();
+ hud(head(),G.mode==="day"?G.ok:`${Math.round(G.nm)}/${G.leg}`,G.mode==="day"?"ulovljeno":"NM");
+ $("qn").textContent=`Pitanje ${G.k+1} od ${G.qs.length}`;
+ $("baits").textContent=G.mode==="day"?G.marks.join(""):"🪱".repeat(G.baits)+"·".repeat(3-G.baits);
+ $("qt").textContent=q.t;
+ $("ans").innerHTML=q.a.map((a,j)=>`<button data-j="${j}" type="button"></button>`).join("");
+ [...$("ans").children].forEach((b,j)=>b.textContent=q.a[j].x);
+ $("fb").classList.add("hide");$("next").classList.add("hide");
+ G.t0=Date.now();clearInterval(tm);tickStart(G.T);rodStart();$("tbar").style.transform="scaleX(1)";
+ tm=setInterval(()=>{const left=Math.max(0,G.T-(Date.now()-G.t0)/1000);$("tbar").style.transform=`scaleX(${left/G.T})`;if(left<=0){clearInterval(tm);answer(-1)}},200);
+}
+function answer(j){
+ clearInterval(tm);tickStop();rodRelease();const nm0=G.nm;const q=G.qs[G.k],btns=[...$("ans").children],ok=j>=0&&q.a[j].ok,left=Math.max(0,G.T-(Date.now()-G.t0)/1000);
+ btns.forEach((b,k)=>{b.disabled=true;if(q.a[k].ok)b.classList.add("ok");else if(k===j)b.classList.add("no")});
+ let got=0;
+ if(ok){reelAndSplash();G.ok++;G.streak++;const v=vessel(G.streak);got=G.leg/(G.qs.length*.625)*(.8+.4*left/G.T)*v[1];G.nm+=got;G.marks.push("🐟");$("fishIn").classList.add("fishUp")}
+ else{failSnd();G.streak=0;G.baits--;G.marks.push("💨");$("fishIn").classList.add("fishAway")}
+ hud(head(),G.mode==="day"?G.ok:`${Math.round(G.nm)}/${G.leg}`,G.mode==="day"?"ulovljeno":"NM");
+ $("baits").textContent=G.mode==="day"?G.marks.join(""):"🪱".repeat(Math.max(0,G.baits))+"·".repeat(3-Math.max(0,G.baits));
+ const fb=$("fb");fb.classList.remove("hide");fb.style.borderLeftColor=ok?"var(--ok)":"var(--bad)";
+ fb.innerHTML=`<b>${ok?"Ulovljena!":j<0?"Isteklo vrijeme, riba je pobjegla.":"Pobjegla je…"}</b><p></p>${ok&&G.mode!=="day"?`<p class="pts">+${got.toFixed(1)} NM · ${vessel(G.streak)[0]}${G.streak>=3?` · ${G.streak} zaredom`:""}</p>`:""}`;
+ fb.querySelector("p").textContent=q.e;
+ const end=G.baits<=0||G.k===G.qs.length-1;
+ $("next").textContent=end?"Rezultat":ok?"Sljedeće pitanje":"Nastavi plovidbu";$("next").classList.remove("hide");$("next").focus();
+ // nakon svakog odgovora: karta na vrhu objašnjenja, brod se pomakne (ili stoji kod promašaja)
+ {let leg=G.i,fr,f0,cap;
+  if(G.mode==="lv"){fr=Math.min(1,G.nm/G.leg);f0=Math.min(1,nm0/G.leg);const left=Math.max(0,G.leg-G.nm);
+   cap=`${ok?(fr>=1?`Doplovio si ${PU[G.i+1]}!`:`Plovimo dalje: ${Math.round(G.nm)} od ${G.leg} NM`):`Doplovio si ${Math.round(G.nm)} od ${G.leg} NM`} na putu ${PORT[G.i]} → ${PORT[G.i+1]}${end||fr>=1?"":` · do luke još ${Math.round(left)} NM`}`}
+  else{leg=nextLv();const n=G.qs.length;fr=G.ok/n;f0=(G.ok-(ok?1:0))/n;cap=leg>=0?`Dnevni ulov: ${Math.round(fr*100)} % puta ${PORT[leg]} → ${PORT[leg+1]}`:""}
+  if(leg>=0&&leg<10){fb.insertAdjacentHTML("afterbegin",`<div class="pmap">${routeSVG(leg,fr,f0)}<p>${cap}</p></div>`);const pm=fb.querySelector(".pmap");animRoute(pm,leg,f0,fr);
+   setTimeout(()=>{try{const sc=document.querySelector(".scene").getBoundingClientRect().bottom,r=pm.getBoundingClientRect();if(r.top<sc||r.bottom>innerHeight)scrollBy({top:r.top-sc-8,behavior:"smooth"})}catch(e){}},60)}}
+ if(G.mode==="lv"&&!ok&&!end){fb.insertAdjacentHTML("beforeend",`<button class="ghost" id="restartLv" type="button">Kreni ispočetka ove etape</button>`);$("restartLv").onclick=()=>{clearInterval(tm);tickStop();start(G.i)}}
+}
+// ---- mudre izreke i pošalice prema rezultatu ----
+const IZR=[
+ [1,["Ribe su danas same skakale u brod. Kapetane, svaka čast!","Ni more nema tajni pred tobom. Pazi samo da te ne zovu u konobu pričati do zore.","Pun brod, prazna glava od briga. Tako se lovi!","Tko rano rani, dvije sreće grabi, a ti si danas pograbio sve.","Galebovi te već prate od luke do luke. Znaju oni tko donosi ribu."]],
+ [.75,["Dobar ribar zna kad baciti, a još bolji kad šutjeti.","More ne voli žurbu, a ti si ga danas dobro razumio.","Riba grize onome tko zna čekati, i to se vidi.","Još malo pa ćeš i ti pričati priče o zubatcu od pet kila.","Nije svaka riba za tvoju udicu, ali danas ih je bilo dosta."]],
+ [.5,["Nije svaki dan nedjelja, a nije ni svaki zabačaj ulov.","Pola broda je pun brod, ako gledaš s dobre strane.","I gof je nekad prošao pored mamca. Sutra je novi dan.","Mirno more nikad nije napravilo dobrog ribara. Samo naprijed!","Ribar se ne mjeri po jednom izlasku, nego po tome koliko puta opet isplovi."]],
+ [.25,["Ribe su danas imale sastanak, a tebe nisu pozvale.","Strpljen, spašen: i najbolji ribari su prvo hranili ribe.","Ne krivi mamac ni udicu. Krivi tlak, to uvijek prolazi.","Danas si nahranio pola Jadrana. Ribe ti šalju zahvalnicu.","Tko ne zna čitati more, neka barem pročita GOF 2019."]],
+ [0,["Kad ne grize, barem je kava na brodu dobra.","Najbolja ribarska priča počinje s: „Trebao si vidjeti onu koja je pobjegla…”","More je danas bilo jače od tebe. Sutra okreni drugu kartu.","Loš dan na moru i dalje je bolji od dobrog dana u uredu.","Ni bura ne puše vječno. Ni tvoja loša sreća."]]];
+function izreka(r){const t=IZR.find(x=>r>=x[0])||IZR[IZR.length-1],a=t[1];return`<p style="margin:14px auto 6px;max-width:34ch;font-style:italic;font-size:17px;line-height:1.45;opacity:.92">„${a[Math.floor(Math.random()*a.length)]}”</p>`}
+// ---- karta puta: od Umaga do otoka Jabuke ----
+const GEO=[[13.52,45.43],[13.82,44.87],[14.40,44.52],[15.23,44.12],[15.89,43.73],[16.44,43.50],[16.395,43.33],[16.41,43.155],[16.05,43.035],[15.75,43.02],[15.46,43.09]];
+const LBL=[[6,3,"start"],[6,4,"start"],[7,4,"start"],[-6,-4,"end"],[7,4,"start"],[7,0,"start"],[7,3,"start"],[7,6,"start"],[7,4,"start"],[0,13,"middle"],[-2,-9,"middle"]];
+const PX=([lo,la])=>[((lo-12.9)*72).toFixed(1),((45.75-la)*100).toFixed(1)];
+const POLY=a=>a.map(PX).map(p=>p.join(",")).join(" ");
+const COAST=[[13.77,45.8],[13.77,45.65],[13.73,45.55],[13.52,45.43],[13.59,45.23],[13.63,45.08],[13.84,44.87],[13.91,44.76],[13.96,44.82],[14.16,45.08],[14.30,45.34],[14.44,45.33],[14.69,45.17],[14.90,44.99],[14.90,44.71],[15.07,44.52],[15.44,44.29],[15.23,44.12],[15.44,43.94],[15.89,43.73],[15.97,43.53],[16.25,43.52],[16.44,43.50],[16.69,43.44],[17.02,43.30],[17.43,43.05],[17.70,42.84],[18.2,42.6],[18.2,45.8]];
+const ITALY=[[12.4,44.2],[12.57,44.06],[12.91,43.91],[13.52,43.62],[13.80,43.18],[13.88,42.95],[14.21,42.46],[14.4,42.3],[12.4,42.3]];
+const ISL=[[[14.35,45.22],[14.43,45.05],[14.40,44.85],[14.47,44.60],[14.50,44.48],[14.43,44.55],[14.33,44.80],[14.28,45.0]],[[14.47,45.22],[14.70,45.10],[14.77,44.98],[14.55,45.03]],[[14.70,44.82],[14.83,44.72],[14.78,44.70]],[[14.85,44.65],[15.20,44.35],[15.10,44.38],[14.95,44.50]],[[14.80,44.12],[15.15,43.88],[15.10,43.86],[14.85,44.07]],[[15.05,44.15],[15.40,43.90],[15.35,43.90],[15.0,44.13]],[[16.40,43.38],[16.88,43.32],[16.85,43.26],[16.42,43.30]],[[16.40,43.20],[17.20,43.13],[17.15,43.10],[16.45,43.15]],[[16.20,43.40],[16.36,43.37],[16.33,43.35],[16.18,43.37]],[[16.05,43.07],[16.25,43.06],[16.22,43.02],[16.07,43.03]],[[16.65,42.97],[17.20,42.95],[17.15,42.91],[16.70,42.93]],[[16.75,42.77],[16.95,42.76],[16.90,42.73],[16.78,42.74]],[[17.0,43.0],[17.6,42.9],[17.6,42.85],[17.0,42.97]]];
+// plovni put: svaka etapa ide preko točaka na moru, da crta ne prelazi kopno
+const WP=[[[13.42,45.25],[13.50,45.05],[13.70,44.86]],[[13.80,44.80],[13.86,44.70],[14.20,44.55],[14.30,44.52]],[[14.60,44.40],[14.95,44.25],[15.10,44.20]],[[15.25,44.05],[15.48,43.86],[15.80,43.70]],[[15.85,43.65],[15.93,43.48],[16.25,43.46]],[[16.43,43.42],[16.385,43.37]],[[16.36,43.26]],[[16.28,43.09],[16.10,43.095],[16.02,43.07]],[],[]];
+const legPts=i=>[GEO[i],...WP[i],GEO[i+1]].map(PX).map(q=>[+q[0],+q[1]]);
+function legAt(i,t){const P=legPts(i),L=[0];for(let k=1;k<P.length;k++)L.push(L[k-1]+Math.hypot(P[k][0]-P[k-1][0],P[k][1]-P[k-1][1]));
+ const d=Math.max(0,Math.min(1,t))*L[L.length-1];let k=1;while(k<P.length-1&&L[k]<d)k++;const u=(d-L[k-1])/((L[k]-L[k-1])||1);
+ return{x:P[k-1][0]+(P[k][0]-P[k-1][0])*u,y:P[k-1][1]+(P[k][1]-P[k-1][1])*u,k,P}}
+function legSplit(i,t){const r=legAt(i,t),A=r.P.slice(0,r.k).concat([[r.x,r.y]]),B=[[r.x,r.y]].concat(r.P.slice(r.k));return{A,B,x:r.x,y:r.y}}
+const PL=a=>a.map(q=>q[0].toFixed(1)+","+q[1].toFixed(1)).join(" ");
+const BOAT=(x,y)=>`<g class="rb" transform="translate(${(x-9).toFixed(1)} ${(y-12).toFixed(1)})"><path d="M0 9 L18 9 L15 13 L3 13Z" fill="#f3efe6"/><rect x="6" y="5" width="6" height="4" fill="#e5ddcc"/><path d="M10 5 L15 0" stroke="#f3efe6" stroke-width="1"/></g>`;
+function routeSVG(p,f,f0){
+ const pts=GEO.map(PX),mini=f!=null;let vb="0 0 340 320",cur=null;
+ if(mini&&p<10){cur=legSplit(p,f);const a=legAt(p,f0==null?f:f0);let x0=Math.min(a.x,cur.x),x1=Math.max(a.x,cur.x),y0=Math.min(a.y,cur.y),y1=Math.max(a.y,cur.y);
+  if(f0!=null){legPts(p).forEach(()=>{});for(let t=Math.min(f0,f);t<=Math.max(f0,f);t+=.05){const q=legAt(p,t);x0=Math.min(x0,q.x);x1=Math.max(x1,q.x);y0=Math.min(y0,q.y);y1=Math.max(y1,q.y)}}
+  let w=Math.max(200,x1-x0+60),h=Math.max(90,y1-y0+50);if(w/h<200/90)w=h*200/90;else h=w*90/200;
+  const cx=(x0+x1)/2,cy=(y0+y1)/2,x=Math.max(0,Math.min(340-w,cx-w/2)),y=Math.max(0,Math.min(320-h,cy-h/2));vb=`${x.toFixed(1)} ${y.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}`}
+ let s=`<svg viewBox="${vb}" role="img" aria-label="Karta puta od Umaga do otoka Jabuke, preplovljeno ${p} od 10 etapa">`;
+ s+=`<rect width="340" height="320" fill="#0a3346"/><polygon points="${POLY(ITALY)}" fill="#1d4a3c" opacity=".55"/><polygon points="${POLY(COAST)}" fill="#24564a"/>`;
+ ISL.forEach(a=>s+=`<polygon points="${POLY(a)}" fill="#2e6555"/>`);
+ s+=`<text x="40" y="250" fill="#ffffff55" font-size="10" font-style="italic">Italija</text><text x="270" y="60" fill="#ffffff55" font-size="10" font-style="italic">Hrvatska</text><text x="95" y="175" fill="#ffffff33" font-size="12" font-style="italic" letter-spacing="3">JADRAN</text>`;
+ const SOL=`fill="none" stroke="#4fc3cf" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"`,NXT=`fill="none" stroke="#ffb347" stroke-width="2.4" stroke-dasharray="5 4" stroke-linecap="round" stroke-linejoin="round"`,FUT=`fill="none" stroke="#ffffff55" stroke-width="1.4" stroke-dasharray="3 4" stroke-linecap="round" stroke-linejoin="round"`;
+ for(let i=0;i<10;i++){if(cur&&i===p){s+=`<polyline class="rs" points="${PL(cur.A)}" ${SOL}/><polyline class="rd" points="${PL(cur.B)}" ${NXT}/>`;continue}
+  s+=`<polyline points="${PL(legPts(i))}" ${i<p?SOL:i===p?NXT:FUT}/>`}
+ pts.forEach((q,i)=>{const done=i<=p,last=i===10,[dx,dy,an]=LBL[i];
+  if(last)s+=`<circle cx="${q[0]}" cy="${q[1]}" r="9" fill="#ff6b4a33"><animate attributeName="r" values="7;12;7" dur="2.4s" repeatCount="indefinite"/></circle><path d="M${q[0]-5} ${+q[1]+4} L${q[0]} ${q[1]-6} L${+q[0]+5} ${+q[1]+4}Z" fill="#ff6b4a" stroke="#fff" stroke-width=".8"/>`;
+  else s+=`<circle cx="${q[0]}" cy="${q[1]}" r="${i===p?4.2:3}" fill="${done?"#4fc3cf":"#0a3346"}" stroke="${done?"#e8f7f8":"#ffffff88"}" stroke-width="1.2"/>`;
+  s+=`<text x="${+q[0]+dx}" y="${+q[1]+dy}" text-anchor="${an}" fill="${last?"#ffd2c4":done?"#e8f7f8":"#ffffffaa"}" font-size="${last?11:9}" font-weight="${last||i===p?700:400}">${last?"Otok Jabuka":PORT[i]}</text>`});
+ if(p<10){const b=cur?cur:{x:+pts[p][0],y:+pts[p][1]};s+=BOAT(b.x,b.y)}
+ else s+=`<text x="${pts[10][0]}" y="${pts[10][1]-16}" text-anchor="middle" font-size="16">🏆</text>`;
+ if(mini)return s+`</svg>`;
+ return s+`</svg><p class="rt">${p<10?`Sljedeće: ${PORT[p]} → ${PORT[p+1]} · do Jabuke još ${NM.slice(p).reduce((a,b)=>a+b,0)} NM`:"Stigao si na Jabuku, cilj svakog pravog ribolovca!"}</p>`}
+// animacija: brod plovi po etapi od f0 do f1
+function animRoute(box,p,f0,f1,dur){if(!box||p>=10)return;const rs=box.querySelector(".rs"),rd=box.querySelector(".rd"),rb=box.querySelector(".rb");if(!rs||!rb)return;
+ const set=t=>{const c=legSplit(p,t);rs.setAttribute("points",PL(c.A));rd.setAttribute("points",PL(c.B));rb.setAttribute("transform",`translate(${(c.x-9).toFixed(1)} ${(c.y-12-Math.abs(Math.sin(performance.now()/180))*1.2).toFixed(1)})`)};
+ set(f0);const st=performance.now(),D=dur||1400;
+ const step=now=>{const u=Math.min(1,(now-st)/D),e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;set(f0+(f1-f0)*e);if(u<1&&box.isConnected)requestAnimationFrame(step)};
+ setTimeout(()=>requestAnimationFrame(step),250)}
+
+function result(){
+ if(G.mode==="day"){const d={ok:G.ok,str:G.marks.join(""),n:G.qs.length},prev=S.daily[todayKey];if(!prev)S.daily[todayKey]=d;else if(d.ok>prev.ok)S.daily[todayKey]=Object.assign({},d,{extra:true});save();dailyResult(d,!prev);return}
+ const i=G.i,r=G.nm/G.leg,stars=G.baits<=0||r<1?0:r>=1.3?3:r>=1.15?2:1,pass=stars>0,b=S.best[i]||{};
+ const before=title()[0];
+ if(pass&&(!b.stars||G.nm>b.nm||stars>b.stars))S.best[i]={stars:Math.max(stars,b.stars||0),nm:Math.max(G.nm,b.nm||0)};
+ save();const after=title()[0],up=after!==before&&pass;
+ hud(head(),Math.round(G.nm),"NM");
+ let h=`<h2>${pass?`Stigao si ${PU[i+1]}!`:G.baits<=0?"Ostao si bez mamaca":`Nisi doplovio do ${PG[i+1]}`}</h2>
+ <div class="stars">${[0,1,2].map(k=>k<stars?"★":"<span>★</span>").join("")}</div><div class="pmap">${routeSVG(i,pass?1:Math.min(1,r),0)}<p>${pass?`Brod je doplovio ${PU[i+1]}!`:`Brod je stao nakon ${Math.round(G.nm)} od ${G.leg} NM`}</p></div>
+ <div class="big">${Math.round(G.nm)}<small style="font-size:.4em">/${G.leg} NM</small></div><p>${G.ok} od ${G.qs.length} točnih · ${G.marks.join("")}</p>${izreka(G.ok/G.qs.length)}
+ <div class="chips"><i>${TIER(i)[0]}</i><i>Ukupno ${Math.round(sailed())} NM</i><i>Titula: ${title()[0]}</i></div>`;
+ if(!pass)h+=`<p>Za dolazak u luku treba prijeći svih ${G.leg} NM: odgovaraj točno i brzo, a niz točnih odgovora daje brži brod.</p>`;
+ if(up)h+=`<div class="cert"><h2>Nova titula: ${after}</h2><p>Prošao si ${passed()} od 10 etapa.</p></div>`;
+ if(pass&&i===9)h+=`<div class="cert"><h2>Profesionalac!</h2><p>Doplovio si od Umaga do otoka Jabuke, gdje kompas poludi, a samo pravi ribolovci stignu. More je tvoje, ali pazi na buru.</p></div>`;
+ h+=pass&&i<9?`<button class="go" id="rNext" type="button">Sljedeća etapa: ${PORT[i+1]} → ${PORT[i+2]}</button>`:"";
+ h+=`<button class="${pass&&i<9?"ghost":"go"}" id="rAgain" type="button">Igraj ponovno</button><button class="ghost" id="rMap" type="button">Sve etape</button>`;
+ $("vR").innerHTML=h;show("vR");animRoute($("vR").querySelector(".pmap"),i,0,pass?1:Math.min(1,r),2200);
+ $("rAgain").onclick=()=>start(i);$("rMap").onclick=map;if($("rNext"))$("rNext").onclick=()=>start(i+1);
+}
+function dailyResult(d,first){
+ hud(`Dnevni ulov<small>${now.toLocaleDateString("hr-HR")}</small>`,d.ok,"ulovljeno");
+ const txt=`Ribolovac · Dnevni ulov ${now.toLocaleDateString("hr-HR")}\n${d.str} ${d.ok}/${d.n||8}\nhttps://juricm18-cmd.github.io/ribolovac-kviz/`;
+ $("vR").innerHTML=`<h2>Dnevni ulov</h2><div class="big">${d.ok}<small style="font-size:.4em">/${d.n||8}</small></div><p style="font-size:30px;letter-spacing:4px">${d.str}</p>${(()=>{const nx=nextLv();return nx>=0?`<div class="pmap">${routeSVG(nx,d.ok/(d.n||8),0)}<p>Današnji ulov: brod je preplovio ${Math.round(100*d.ok/(d.n||8))} % puta ${PORT[nx]} → ${PORT[nx+1]}</p></div>`:""})()}<p>${d.ok/(d.n||8)>=.85?"Majstorski ulov!":d.ok/(d.n||8)>=.6?"Dobar dan na moru.":"Danas slabo grize, pokušaj opet!"}</p>${izreka(d.ok/(d.n||8))}<p class="mut">${first?"Ovo su bila današnja pitanja, ista za sve. Podijeli rezultat s ekipom:":"Igraj koliko želiš: svaki novi ulov ima nova pitanja."}</p><button class="go" id="dCopy" type="button">Kopiraj rezultat</button><p id="dMsg"></p><button class="go" id="dAgain" type="button" style="background:#4cc3cf">Novi ulov, 8 novih pitanja</button><button class="ghost" id="rMap" type="button">Sve etape</button>`;
+ show("vR");{const nx=nextLv();if(nx>=0)animRoute($("vR").querySelector(".pmap"),nx,0,d.ok/(d.n||8),2000)}$("rMap").onclick=map;$("dAgain").onclick=startDaily;
+ $("dCopy").onclick=()=>{navigator.clipboard.writeText(txt).then(()=>$("dMsg").textContent="Kopirano, zalijepi u WhatsApp ili Facebook.").catch(()=>$("dMsg").textContent=txt)};
+}
+$("playBox").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.d)startDaily();else start(+b.dataset.i)});
+$("lvls").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.disabled)return;if(b.dataset.d)startDaily();else start(+b.dataset.i)});
+$("ans").addEventListener("click",e=>{const b=e.target.closest("button");if(b&&!b.disabled)answer(+b.dataset.j)});
+$("next").addEventListener("click",()=>{if(G.baits<=0||G.k===G.qs.length-1)result();else{G.k++;ask()}});
+$("quit").addEventListener("click",()=>{clearInterval(tm);tickStop();rodRelease();map()});
+$("reset").addEventListener("click",()=>{if($("reset").dataset.c){S.best={};save();delete $("reset").dataset.c;$("reset").textContent="Kreni ispočetka";map()}else{$("reset").dataset.c=1;$("reset").textContent="Sigurno? Dodirni još jednom za brisanje napretka"}});
+$("snd").addEventListener("click",()=>{SOUND=!SOUND;try{localStorage.setItem("gof_kviz_zvuk",SOUND?"1":"0")}catch(e){}sndBtn();if(!SOUND)tickStop();if(SOUND){ac();reelAndSplash()}});
+sndBtn();
+drawSndPick();
+$("sndPick").addEventListener("click",e=>{const b=e.target.closest("button[data-s]");if(!b)return;SNDSEL=b.dataset.s;try{localStorage.setItem("gof_kviz_zvuk_vrsta2",SNDSEL)}catch(e){}drawSndPick();if(!SOUND){SOUND=true;try{localStorage.setItem("gof_kviz_zvuk","1")}catch(e){}sndBtn()}reelAndSplash()});
+map();
+}
+</script>
+<script data-goatcounter="https://ribolovac-kviz.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
