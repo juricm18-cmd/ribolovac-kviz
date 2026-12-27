@@ -64,6 +64,8 @@ h2{font-size:24px;line-height:1.15;margin:0 0 10px;font-weight:800}
 .lv button.nxt{border:2px solid #4fc3cf;box-shadow:0 0 0 3px #4fc3cf30}
 .lv .pill{display:inline-block;background:#4fc3cf;color:#062330;font-weight:900;font-size:13px;letter-spacing:.5px;padding:7px 12px;border-radius:30px}
 .lv .pill.sec{background:transparent;color:#4fc3cf;border:1px solid #4fc3cf80;font-weight:700}
+#vR .go.cont{margin:4px 0 14px;font-size:20px;padding:12px;box-shadow:0 6px 18px #ff7a4550;animation:pulse 1.8s ease-in-out infinite}#vR .go.cont small{display:block;font-size:13px;font-weight:700;opacity:.8}
+.rank{position:relative}.rank .rst{position:absolute;top:10px;right:10px;font-size:12px;font-weight:700;padding:6px 10px;border-radius:20px;border:1px solid #ffffff40;background:#0b2b3c;color:#cfe3e7}.rank .rst[data-c]{background:#ff6b5a;color:#fff;border-color:#ff6b5a}
 .rank{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid #1d4a60;border-radius:18px;padding:14px 16px;margin-bottom:18px}
 .rank .b{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:22px;color:#10232d;flex:none}
 .rank p{margin:0;color:var(--mut);font-size:14px}
@@ -520,9 +522,10 @@ function map(){
  const p=passed(),t=title(),need=p<4?4:p<8?8:10;
  hud(`Ribolovac<small>kviz GOF 2019</small>`,Math.round(sailed()),"NM preplovljeno");
  const d=S.daily[todayKey];
- $("rank").innerHTML=`<div class="b" style="background:${t[2]}">${p}</div><div style="flex:1"><p>Tvoja titula</p><strong>${t[0]}</strong><p>${p}/10 etapa · ${p<10?`do sljedeće titule još ${need-p}`:"stigao si na Jabuku!"}</p><div class="bar"><i style="width:${p*10}%"></i></div></div>`;
+ $("rank").innerHTML=`<div class="b" style="background:${t[2]}">${p}</div><div style="flex:1"><p>Tvoja titula</p><strong>${t[0]}</strong><p>${p}/10 etapa · ${p<10?`do sljedeće titule još ${need-p}`:"stigao si na Jabuku!"}</p><div class="bar"><i style="width:${p*10}%"></i></div></div><button class="rst" id="rst2" type="button">↺ Resetiraj</button>`;
  const nx=nextLv();
- $("playBox").innerHTML=(nx>=0?`<button class="bigplay" data-i="${nx}" type="button"><span class="pl">▶</span><span><b>Igraj ${nx+1}. etapu</b><small>${PORT[nx]} → ${PORT[nx+1]} · ${QN[nx]} pitanja</small></span></button>`:"")+`<button class="dailyBig" data-d="1" type="button"><span class="ic">${d?"✓":"🎣"}</span><span><b>Dnevni ulov</b><small>${d?`danas: ${d.ok}/${d.n||8} · ${d.str}`:`${dailyN()} pitanja, kao na tvojoj etapi`}</small></span><span class="go2">IGRAJ</span></button>`;
+ const run=loadRun();
+ $("playBox").innerHTML=(run?`<button class="bigplay" data-r="1" type="button"><span class="pl">▶</span><span><b>Nastavi gdje si stao</b><small>${run.i+1}. etapa ${PORT[run.i]} → ${PORT[run.i+1]} · pitanje ${Math.min(run.qs.length,run.k+(run.answered?2:1))} od ${run.qs.length} · ${Math.round(run.nm)}/${run.leg} NM</small></span></button>`:"")+(!run&&nx>=0?`<button class="bigplay" data-i="${nx}" type="button"><span class="pl">▶</span><span><b>Igraj ${nx+1}. etapu</b><small>${PORT[nx]} → ${PORT[nx+1]} · ${QN[nx]} pitanja</small></span></button>`:"")+`<button class="dailyBig" data-d="1" type="button"><span class="ic">${d?"✓":"🎣"}</span><span><b>Dnevni ulov</b><small>${d?`danas: ${d.ok}/${d.n||8} · ${d.str}`:`${dailyN()} pitanja, kao na tvojoj etapi`}</small></span><span class="go2">IGRAJ</span></button>`;
  let html="",last="";
  LV.forEach((l,i)=>{const tr=TIER(i);if(tr[0]!==last){html+=`<div class="tier">${tr[0]} · etape ${i<3?"1–3":i<7?"4–7":"8–10"}</div>`;last=tr[0]}
   const b=S.best[i]||{},open=i===0||(S.best[i-1]&&S.best[i-1].stars>0);
@@ -530,7 +533,13 @@ function map(){
  $("lvls").innerHTML=html;$("route").innerHTML=routeSVG(p);show("vMap");
 }
 let G=null,tm=null;
-function start(i){R=Math.random;G={mode:"lv",i,qs:buildLevel(i),k:0,ok:0,nm:0,streak:0,baits:3,T:TIME(i),leg:NM[i],marks:[]};show("vQ");ask()}
+// ---- pamćenje: gdje si stao u etapi ----
+const saveRun=()=>{try{if(G&&G.mode==="lv")localStorage.setItem("gof_kviz_run",JSON.stringify(G))}catch(e){}};
+const clearRun=()=>{try{localStorage.removeItem("gof_kviz_run")}catch(e){}};
+const loadRun=()=>{try{const r=JSON.parse(localStorage.getItem("gof_kviz_run")||"null");return r&&r.mode==="lv"&&Array.isArray(r.qs)&&r.qs.length?r:null}catch(e){return null}};
+function resumeRun(){const r=loadRun();if(!r){map();return}G=r;R=Math.random;show("vQ");if(G.answered){if(G.baits<=0||G.k>=G.qs.length-1){result();return}G.k++}ask()}
+function resetAll(){S.best={};S.daily={};save();clearRun();try{seenReset()}catch(e){}map();window.scrollTo(0,0)}
+function start(i){clearRun();R=Math.random;G={mode:"lv",i,qs:buildLevel(i),k:0,ok:0,nm:0,streak:0,baits:3,T:TIME(i),leg:NM[i],marks:[]};show("vQ");ask()}
 function seeded(str){let h=1779033703^str.length;for(let i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19}return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return((h^=h>>>16)>>>0)/4294967296}}
 function nextLv(){for(let i=0;i<10;i++){const open=i===0||(S.best[i-1]&&S.best[i-1].stars>0);if(open&&!(S.best[i]&&S.best[i].stars>0))return i}return -1}
 // Dnevni ulov ima onoliko pitanja koliko i etapa do koje si stigao
@@ -570,7 +579,7 @@ function ask(){
  $("ans").innerHTML=q.a.map((a,j)=>`<button data-j="${j}" type="button"></button>`).join("");
  [...$("ans").children].forEach((b,j)=>b.textContent=q.a[j].x);
  $("fb").classList.add("hide");$("next").classList.add("hide");
- G.t0=Date.now();clearInterval(tm);tickStart(G.T);rodStart();$("tbar").style.transform="scaleX(1)";
+ G.t0=Date.now();clearInterval(tm);tickStart(G.T);rodStart();G.answered=false;saveRun();$("tbar").style.transform="scaleX(1)";
  tm=setInterval(()=>{const left=Math.max(0,G.T-(Date.now()-G.t0)/1000);$("tbar").style.transform=`scaleX(${left/G.T})`;if(left<=0){clearInterval(tm);answer(-1)}},200);
 }
 function answer(j){
@@ -584,7 +593,7 @@ function answer(j){
  const fb=$("fb");fb.classList.remove("hide");fb.style.borderLeftColor=ok?"var(--ok)":"var(--bad)";
  fb.innerHTML=`<b>${ok?"Ulovljena!":j<0?"Isteklo vrijeme, riba je pobjegla.":"Pobjegla je…"}</b><p></p>${ok&&G.mode!=="day"?`<p class="pts">+${got.toFixed(1)} NM · ${vessel(G.streak)[0]}${G.streak>=3?` · ${G.streak} zaredom`:""}</p>`:""}`;
  fb.querySelector("p").textContent=q.e;
- const end=G.baits<=0||G.k===G.qs.length-1;
+ const end=G.baits<=0||G.k===G.qs.length-1;G.answered=true;saveRun();
  $("next").textContent=end?"Rezultat":ok?"Sljedeće pitanje":"Nastavi plovidbu";$("next").classList.remove("hide");$("next").focus();
  // nakon svakog odgovora: karta na vrhu objašnjenja, brod se pomakne (ili stoji kod promašaja)
  {let leg=G.i,fr,f0,cap;
@@ -649,6 +658,7 @@ function animRoute(box,p,f0,f1,dur){if(!box||p>=10)return;const rs=box.querySele
  setTimeout(()=>requestAnimationFrame(step),250)}
 
 function result(){
+ if(G.mode==="lv")clearRun();
  if(G.mode==="day"){const d={ok:G.ok,str:G.marks.join(""),n:G.qs.length},prev=S.daily[todayKey];if(!prev)S.daily[todayKey]=d;else if(d.ok>prev.ok)S.daily[todayKey]=Object.assign({},d,{extra:true});save();dailyResult(d,!prev);return}
  const i=G.i,r=G.nm/G.leg,stars=G.baits<=0||r<1?0:r>=1.3?3:r>=1.15?2:1,pass=stars>0,b=S.best[i]||{};
  const before=title()[0];
@@ -656,16 +666,16 @@ function result(){
  save();const after=title()[0],up=after!==before&&pass;
  hud(head(),Math.round(G.nm),"NM");
  let h=`<h2>${pass?`Stigao si ${PU[i+1]}!`:G.baits<=0?"Ostao si bez mamaca":`Nisi doplovio do ${PG[i+1]}`}</h2>
- <div class="stars">${[0,1,2].map(k=>k<stars?"★":"<span>★</span>").join("")}</div><div class="pmap">${routeSVG(i,pass?1:Math.min(1,r),0)}<p>${pass?`Brod je doplovio ${PU[i+1]}!`:`Brod je stao nakon ${Math.round(G.nm)} od ${G.leg} NM`}</p></div>
+ <div class="stars">${[0,1,2].map(k=>k<stars?"★":"<span>★</span>").join("")}</div><div class="pmap">${routeSVG(i,pass?1:Math.min(1,r),0)}<p>${pass?`Brod je doplovio ${PU[i+1]}!`:`Brod je stao nakon ${Math.round(G.nm)} od ${G.leg} NM`}</p></div>${pass&&i<9?`<button class="go cont" id="rNext2" type="button">Nastavi dalje ▶<small>${i+2}. etapa: ${PORT[i+1]} → ${PORT[i+2]} · ${QN[i+1]} pitanja</small></button>`:""}
  <div class="big">${Math.round(G.nm)}<small style="font-size:.4em">/${G.leg} NM</small></div><p>${G.ok} od ${G.qs.length} točnih · ${G.marks.join("")}</p>${izreka(G.ok/G.qs.length)}
  <div class="chips"><i>${TIER(i)[0]}</i><i>Ukupno ${Math.round(sailed())} NM</i><i>Titula: ${title()[0]}</i></div>`;
  if(!pass)h+=`<p>Za dolazak u luku treba prijeći svih ${G.leg} NM: odgovaraj točno i brzo, a niz točnih odgovora daje brži brod.</p>`;
  if(up)h+=`<div class="cert"><h2>Nova titula: ${after}</h2><p>Prošao si ${passed()} od 10 etapa.</p></div>`;
  if(pass&&i===9)h+=`<div class="cert"><h2>Profesionalac!</h2><p>Doplovio si od Umaga do otoka Jabuke, gdje kompas poludi, a samo pravi ribolovci stignu. More je tvoje, ali pazi na buru.</p></div>`;
- h+=pass&&i<9?`<button class="go" id="rNext" type="button">Sljedeća etapa: ${PORT[i+1]} → ${PORT[i+2]}</button>`:"";
+ h+=pass&&i<9?`<button class="go" id="rNext" type="button">Nastavi dalje ▶ ${PORT[i+1]} → ${PORT[i+2]}</button>`:"";
  h+=`<button class="${pass&&i<9?"ghost":"go"}" id="rAgain" type="button">Igraj ponovno</button><button class="ghost" id="rMap" type="button">Sve etape</button>`;
  $("vR").innerHTML=h;show("vR");animRoute($("vR").querySelector(".pmap"),i,0,pass?1:Math.min(1,r),2200);
- $("rAgain").onclick=()=>start(i);$("rMap").onclick=map;if($("rNext"))$("rNext").onclick=()=>start(i+1);
+ $("rAgain").onclick=()=>start(i);$("rMap").onclick=map;if($("rNext"))$("rNext").onclick=()=>start(i+1);if($("rNext2"))$("rNext2").onclick=()=>start(i+1);
 }
 function dailyResult(d,first){
  hud(`Dnevni ulov<small>${now.toLocaleDateString("hr-HR")}</small>`,d.ok,"ulovljeno");
@@ -674,12 +684,13 @@ function dailyResult(d,first){
  show("vR");{const nx=nextLv();if(nx>=0)animRoute($("vR").querySelector(".pmap"),nx,0,d.ok/(d.n||8),2000)}$("rMap").onclick=map;$("dAgain").onclick=startDaily;
  $("dCopy").onclick=()=>{navigator.clipboard.writeText(txt).then(()=>$("dMsg").textContent="Kopirano, zalijepi u WhatsApp ili Facebook.").catch(()=>$("dMsg").textContent=txt)};
 }
-$("playBox").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.d)startDaily();else start(+b.dataset.i)});
+$("playBox").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.r)resumeRun();else if(b.dataset.d)startDaily();else start(+b.dataset.i)});
+$("rank").addEventListener("click",e=>{const b=e.target.closest("#rst2");if(!b)return;if(b.dataset.c)resetAll();else{b.dataset.c=1;b.textContent="Sigurno? Dodirni još jednom";setTimeout(()=>{if(b.isConnected){delete b.dataset.c;b.textContent="↺ Resetiraj"}},4000)}});
 $("lvls").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.disabled)return;if(b.dataset.d)startDaily();else start(+b.dataset.i)});
 $("ans").addEventListener("click",e=>{const b=e.target.closest("button");if(b&&!b.disabled)answer(+b.dataset.j)});
 $("next").addEventListener("click",()=>{if(G.baits<=0||G.k===G.qs.length-1)result();else{G.k++;ask()}});
 $("quit").addEventListener("click",()=>{clearInterval(tm);tickStop();rodRelease();map()});
-$("reset").addEventListener("click",()=>{if($("reset").dataset.c){S.best={};save();delete $("reset").dataset.c;$("reset").textContent="Kreni ispočetka";map()}else{$("reset").dataset.c=1;$("reset").textContent="Sigurno? Dodirni još jednom za brisanje napretka"}});
+$("reset").addEventListener("click",()=>{if($("reset").dataset.c){delete $("reset").dataset.c;$("reset").textContent="Kreni ispočetka";resetAll()}else{$("reset").dataset.c=1;$("reset").textContent="Sigurno? Dodirni još jednom za brisanje napretka"}});
 $("snd").addEventListener("click",()=>{SOUND=!SOUND;try{localStorage.setItem("gof_kviz_zvuk",SOUND?"1":"0")}catch(e){}sndBtn();if(!SOUND)tickStop();if(SOUND){ac();reelAndSplash()}});
 sndBtn();
 drawSndPick();
