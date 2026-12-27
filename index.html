@@ -660,6 +660,8 @@ function animRoute(box,p,f0,f1,dur){if(!box||p>=10)return;const rs=box.querySele
 function result(){
  if(G.mode==="lv")clearRun();
  if(G.mode==="day"){const d={ok:G.ok,str:G.marks.join(""),n:G.qs.length},prev=S.daily[todayKey];if(!prev)S.daily[todayKey]=d;else if(d.ok>prev.ok)S.daily[todayKey]=Object.assign({},d,{extra:true});save();dailyResult(d,!prev);return}
+ // u luku stižeš ako prijeđeš sve milje ILI ako točno odgovoriš na barem 60 % pitanja
+ const okN=Math.ceil(G.qs.length*.6);if(G.baits>0&&G.ok>=okN&&G.nm<G.leg)G.nm=G.leg;
  const i=G.i,r=G.nm/G.leg,stars=G.baits<=0||r<1?0:r>=1.3?3:r>=1.15?2:1,pass=stars>0,b=S.best[i]||{};
  const before=title()[0];
  if(pass&&(!b.stars||G.nm>b.nm||stars>b.stars))S.best[i]={stars:Math.max(stars,b.stars||0),nm:Math.max(G.nm,b.nm||0)};
@@ -669,7 +671,7 @@ function result(){
  <div class="stars">${[0,1,2].map(k=>k<stars?"★":"<span>★</span>").join("")}</div><div class="pmap">${routeSVG(i,pass?1:Math.min(1,r),0)}<p>${pass?`Brod je doplovio ${PU[i+1]}!`:`Brod je stao nakon ${Math.round(G.nm)} od ${G.leg} NM`}</p></div>${pass&&i<9?`<button class="go cont" id="rNext2" type="button">Nastavi dalje ▶<small>${i+2}. etapa: ${PORT[i+1]} → ${PORT[i+2]} · ${QN[i+1]} pitanja</small></button>`:""}
  <div class="big">${Math.round(G.nm)}<small style="font-size:.4em">/${G.leg} NM</small></div><p>${G.ok} od ${G.qs.length} točnih · ${G.marks.join("")}</p>${izreka(G.ok/G.qs.length)}
  <div class="chips"><i>${TIER(i)[0]}</i><i>Ukupno ${Math.round(sailed())} NM</i><i>Titula: ${title()[0]}</i></div>`;
- if(!pass)h+=`<p>Za dolazak u luku treba prijeći svih ${G.leg} NM: odgovaraj točno i brzo, a niz točnih odgovora daje brži brod.</p>`;
+ if(!pass)h+=`<p>Za dolazak u luku treba točno odgovoriti na barem ${okN} od ${G.qs.length} pitanja (ili brzim odgovorima prijeći svih ${G.leg} NM). Pokušaj ponovno, pitanja su nova!</p>`;
  if(up)h+=`<div class="cert"><h2>Nova titula: ${after}</h2><p>Prošao si ${passed()} od 10 etapa.</p></div>`;
  if(pass&&i===9)h+=`<div class="cert"><h2>Profesionalac!</h2><p>Doplovio si od Umaga do otoka Jabuke, gdje kompas poludi, a samo pravi ribolovci stignu. More je tvoje, ali pazi na buru.</p></div>`;
  h+=pass&&i<9?`<button class="go" id="rNext" type="button">Nastavi dalje ▶ ${PORT[i+1]} → ${PORT[i+2]}</button>`:"";
