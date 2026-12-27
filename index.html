@@ -520,8 +520,8 @@ function map(){
  hud(`Ribolovac<small>kviz GOF 2019</small>`,Math.round(sailed()),"NM preplovljeno");
  const d=S.daily[todayKey];
  $("rank").innerHTML=`<div class="b" style="background:${t[2]}">${p}</div><div style="flex:1"><p>Tvoja titula</p><strong>${t[0]}</strong><p>${p}/10 etapa · ${p<10?`do sljedeće titule još ${need-p}`:"stigao si na Jabuku!"}</p><div class="bar"><i style="width:${p*10}%"></i></div></div>`;
- const nx=(()=>{for(let i=0;i<10;i++){const open=i===0||(S.best[i-1]&&S.best[i-1].stars>0);if(open&&!(S.best[i]&&S.best[i].stars>0))return i}return -1})();
- $("playBox").innerHTML=(nx>=0?`<button class="bigplay" data-i="${nx}" type="button"><span class="pl">▶</span><span><b>Igraj ${nx+1}. etapu</b><small>${PORT[nx]} → ${PORT[nx+1]} · ${QN[nx]} pitanja</small></span></button>`:"")+`<button class="dailyBig" data-d="1" type="button"><span class="ic">${d?"✓":"🎣"}</span><span><b>Dnevni ulov</b><small>${d?`danas: ${d.ok}/8 · ${d.str}`:"8 novih pitanja svaki dan"}</small></span><span class="go2">IGRAJ</span></button>`;
+ const nx=nextLv();
+ $("playBox").innerHTML=(nx>=0?`<button class="bigplay" data-i="${nx}" type="button"><span class="pl">▶</span><span><b>Igraj ${nx+1}. etapu</b><small>${PORT[nx]} → ${PORT[nx+1]} · ${QN[nx]} pitanja</small></span></button>`:"")+`<button class="dailyBig" data-d="1" type="button"><span class="ic">${d?"✓":"🎣"}</span><span><b>Dnevni ulov</b><small>${d?`danas: ${d.ok}/${d.n||8} · ${d.str}`:`${dailyN()} pitanja, kao na tvojoj etapi`}</small></span><span class="go2">IGRAJ</span></button>`;
  let html="",last="";
  LV.forEach((l,i)=>{const tr=TIER(i);if(tr[0]!==last){html+=`<div class="tier">${tr[0]} · etape ${i<3?"1–3":i<7?"4–7":"8–10"}</div>`;last=tr[0]}
   const b=S.best[i]||{},open=i===0||(S.best[i-1]&&S.best[i-1].stars>0);
@@ -531,12 +531,15 @@ function map(){
 let G=null,tm=null;
 function start(i){R=Math.random;G={mode:"lv",i,qs:buildLevel(i),k:0,ok:0,nm:0,streak:0,baits:3,T:TIME(i),leg:NM[i],marks:[]};show("vQ");ask()}
 function seeded(str){let h=1779033703^str.length;for(let i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19}return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return((h^=h>>>16)>>>0)/4294967296}}
+function nextLv(){for(let i=0;i<10;i++){const open=i===0||(S.best[i-1]&&S.best[i-1].stars>0);if(open&&!(S.best[i]&&S.best[i].stars>0))return i}return -1}
+// Dnevni ulov ima onoliko pitanja koliko i etapa do koje si stigao
+function dailyN(){const nx=nextLv();return QN[nx>=0?nx:9]}
 function startDaily(){
  const d=S.daily[todayKey];
  R=d?Math.random:seeded("gof"+todayKey);const u=new Set(d?SEEN:[]);
  let qs=[...gen("lako",3,u),...rib(1,u),...gen("srednje",2,u),...cur(Math.floor(R()*10),1,u),...prv(1,u)];
  if(qs.length<8){seenReset();const u2=new Set(qs.map(q=>q.t));qs=[...qs,...gen("lako",8-qs.length,u2)]}
- G={mode:"day",i:-1,qs:shuf(qs),k:0,ok:0,nm:0,streak:0,baits:99,T:25,leg:80,marks:[]};R=Math.random;show("vQ");ask();
+ G={mode:"day",i:-1,qs:shuf(qs).slice(0,dailyN()),k:0,ok:0,nm:0,streak:0,baits:99,T:25,leg:80,marks:[]};R=Math.random;show("vQ");ask();
 }
 // ---- štap se savija dok ističe vrijeme (riba sve jače vuče), pa se na odgovor ispravi ----
 let rodRaf=0,rodK=0;
@@ -620,7 +623,7 @@ function routeSVG(p,f){
  if(mini)return s+`</svg>`;
  return s+`</svg><p class="rt">${p<10?`Sljedeće: ${PORT[p]} → ${PORT[p+1]} · do Jabuke još ${NM.slice(p).reduce((a,b)=>a+b,0)} NM`:"Stigao si na Jabuku, cilj svakog pravog ribolovca!"}</p>`}
 function result(){
- if(G.mode==="day"){const d={ok:G.ok,str:G.marks.join("")},prev=S.daily[todayKey];if(!prev)S.daily[todayKey]=d;else if(d.ok>prev.ok)S.daily[todayKey]=Object.assign({},d,{extra:true});save();dailyResult(d,!prev);return}
+ if(G.mode==="day"){const d={ok:G.ok,str:G.marks.join(""),n:G.qs.length},prev=S.daily[todayKey];if(!prev)S.daily[todayKey]=d;else if(d.ok>prev.ok)S.daily[todayKey]=Object.assign({},d,{extra:true});save();dailyResult(d,!prev);return}
  const i=G.i,r=G.nm/G.leg,stars=G.baits<=0||r<1?0:r>=1.3?3:r>=1.15?2:1,pass=stars>0,b=S.best[i]||{};
  const before=title()[0];
  if(pass&&(!b.stars||G.nm>b.nm||stars>b.stars))S.best[i]={stars:Math.max(stars,b.stars||0),nm:Math.max(G.nm,b.nm||0)};
@@ -640,8 +643,8 @@ function result(){
 }
 function dailyResult(d,first){
  hud(`Dnevni ulov<small>${now.toLocaleDateString("hr-HR")}</small>`,d.ok,"ulovljeno");
- const txt=`Ribolovac · Dnevni ulov ${now.toLocaleDateString("hr-HR")}\n${d.str} ${d.ok}/8\nhttps://juricm18-cmd.github.io/ribolovac-kviz/`;
- $("vR").innerHTML=`<h2>Dnevni ulov</h2><div class="big">${d.ok}<small style="font-size:.4em">/8</small></div><p style="font-size:30px;letter-spacing:4px">${d.str}</p><p>${d.ok>=7?"Majstorski ulov!":d.ok>=5?"Dobar dan na moru.":"Danas slabo grize, pokušaj opet!"}</p>${izreka(d.ok/8)}<p class="mut">${first?"Ovo su bila današnja pitanja, ista za sve. Podijeli rezultat s ekipom:":"Igraj koliko želiš: svaki novi ulov ima nova pitanja."}</p><button class="go" id="dCopy" type="button">Kopiraj rezultat</button><p id="dMsg"></p><button class="go" id="dAgain" type="button" style="background:#4cc3cf">Novi ulov, 8 novih pitanja</button><button class="ghost" id="rMap" type="button">Sve etape</button>`;
+ const txt=`Ribolovac · Dnevni ulov ${now.toLocaleDateString("hr-HR")}\n${d.str} ${d.ok}/${d.n||8}\nhttps://juricm18-cmd.github.io/ribolovac-kviz/`;
+ $("vR").innerHTML=`<h2>Dnevni ulov</h2><div class="big">${d.ok}<small style="font-size:.4em">/${d.n||8}</small></div><p style="font-size:30px;letter-spacing:4px">${d.str}</p><p>${d.ok/(d.n||8)>=.85?"Majstorski ulov!":d.ok/(d.n||8)>=.6?"Dobar dan na moru.":"Danas slabo grize, pokušaj opet!"}</p>${izreka(d.ok/(d.n||8))}<p class="mut">${first?"Ovo su bila današnja pitanja, ista za sve. Podijeli rezultat s ekipom:":"Igraj koliko želiš: svaki novi ulov ima nova pitanja."}</p><button class="go" id="dCopy" type="button">Kopiraj rezultat</button><p id="dMsg"></p><button class="go" id="dAgain" type="button" style="background:#4cc3cf">Novi ulov, 8 novih pitanja</button><button class="ghost" id="rMap" type="button">Sve etape</button>`;
  show("vR");$("rMap").onclick=map;$("dAgain").onclick=startDaily;
  $("dCopy").onclick=()=>{navigator.clipboard.writeText(txt).then(()=>$("dMsg").textContent="Kopirano, zalijepi u WhatsApp ili Facebook.").catch(()=>$("dMsg").textContent=txt)};
 }
