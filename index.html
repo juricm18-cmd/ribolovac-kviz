@@ -51,6 +51,19 @@ h1{font-size:34px;line-height:1.05;margin:0 0 6px;font-weight:900;letter-spacing
 h2{font-size:24px;line-height:1.15;margin:0 0 10px;font-weight:800}
 .lead{color:var(--mut);margin:0 0 18px}
 .route{background:var(--card);border:1px solid #1d4a60;border-radius:18px;overflow:hidden;margin-bottom:18px}.route svg{display:block;width:100%;height:auto}.route .rt{margin:0;padding:10px 14px;font-size:14px;color:var(--foam)}
+#playBox{display:grid;gap:12px;margin-bottom:18px}
+.bigplay{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:16px 18px;border:0;border-radius:20px;background:linear-gradient(135deg,#4fc3cf,#2a8fa0);color:#062330;box-shadow:0 6px 18px #4fc3cf40}
+.bigplay .pl{width:52px;height:52px;border-radius:50%;background:#062330;color:#4fc3cf;display:grid;place-items:center;font-size:22px;flex:none;animation:pulse 1.8s ease-in-out infinite}
+.bigplay b{display:block;font-size:21px;font-weight:900;line-height:1.1}.bigplay small{font-size:14px;font-weight:600;opacity:.85}
+.dailyBig{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:16px 18px;border:0;border-radius:20px;background:linear-gradient(135deg,#ff9a5c,#ff6b3d);color:#2a1206;box-shadow:0 6px 18px #ff7a4540}
+.dailyBig .ic{width:52px;height:52px;border-radius:50%;background:#ffffff40;display:grid;place-items:center;font-size:26px;flex:none}
+.dailyBig b{display:block;font-size:21px;font-weight:900;line-height:1.1}.dailyBig small{font-size:14px;font-weight:600;opacity:.85}
+.dailyBig>span:nth-child(2){flex:1}
+.dailyBig .go2{background:#2a1206;color:#ffb27a;font-weight:900;font-size:15px;letter-spacing:1px;padding:10px 16px;border-radius:30px;animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.08)}}
+.lv button.nxt{border:2px solid #4fc3cf;box-shadow:0 0 0 3px #4fc3cf30}
+.lv .pill{display:inline-block;background:#4fc3cf;color:#062330;font-weight:900;font-size:13px;letter-spacing:.5px;padding:7px 12px;border-radius:30px}
+.lv .pill.sec{background:transparent;color:#4fc3cf;border:1px solid #4fc3cf80;font-weight:700}
 .rank{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid #1d4a60;border-radius:18px;padding:14px 16px;margin-bottom:18px}
 .rank .b{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:22px;color:#10232d;flex:none}
 .rank p{margin:0;color:var(--mut);font-size:14px}
@@ -137,7 +150,8 @@ main{padding-top:12px}
  <main>
   <section id="vMap">
    <h1>Ribolovac</h1>
-   <p class="lead">Ploviš od Umaga do otoka Jabuke u 10 etapa, jer svaki pravi ribolovac mora doći na Jabuku. Svaki točan i brz odgovor vozi te dalje; doplovi do luke i otključaj sljedeću etapu. Pitanja dolaze iz aplikacije GOF 2019 i sve su teža.</p>
+   <p class="lead">Ploviš od Umaga do otoka Jabuke u 10 etapa, jer svaki pravi ribolovac mora doći na Jabuku. Točni i brzi odgovori voze te dalje.</p>
+   <div id="playBox"></div>
    <div class="rank" id="rank"></div>
    <div class="route" id="route"></div>
    <div class="lv" id="lvls"></div>
@@ -506,10 +520,12 @@ function map(){
  hud(`Ribolovac<small>kviz GOF 2019</small>`,Math.round(sailed()),"NM preplovljeno");
  const d=S.daily[todayKey];
  $("rank").innerHTML=`<div class="b" style="background:${t[2]}">${p}</div><div style="flex:1"><p>Tvoja titula</p><strong>${t[0]}</strong><p>${p}/10 etapa · ${p<10?`do sljedeće titule još ${need-p}`:"stigao si na Jabuku!"}</p><div class="bar"><i style="width:${p*10}%"></i></div></div>`;
- let html=`<button data-d="1" class="daily"><span class="n p">${d?"✓":"★"}</span><span><b>Dnevni ulov</b><small>${d?`danas: ${d.ok}/8 · ${d.str} · igraj opet`:"8 pitanja, igraj koliko želiš"}</small></span><span class="st">igraj</span></button>`,last="";
+ const nx=(()=>{for(let i=0;i<10;i++){const open=i===0||(S.best[i-1]&&S.best[i-1].stars>0);if(open&&!(S.best[i]&&S.best[i].stars>0))return i}return -1})();
+ $("playBox").innerHTML=(nx>=0?`<button class="bigplay" data-i="${nx}" type="button"><span class="pl">▶</span><span><b>Igraj ${nx+1}. etapu</b><small>${PORT[nx]} → ${PORT[nx+1]} · ${QN[nx]} pitanja</small></span></button>`:"")+`<button class="dailyBig" data-d="1" type="button"><span class="ic">${d?"✓":"🎣"}</span><span><b>Dnevni ulov</b><small>${d?`danas: ${d.ok}/8 · ${d.str}`:"8 novih pitanja svaki dan"}</small></span><span class="go2">IGRAJ</span></button>`;
+ let html="",last="";
  LV.forEach((l,i)=>{const tr=TIER(i);if(tr[0]!==last){html+=`<div class="tier">${tr[0]} · etape ${i<3?"1–3":i<7?"4–7":"8–10"}</div>`;last=tr[0]}
   const b=S.best[i]||{},open=i===0||(S.best[i-1]&&S.best[i-1].stars>0);
-  html+=`<button data-i="${i}" ${open?"":"disabled"}><span class="n ${tr[1]}">${open?i+1:"🔒"}</span><span><b>${PORT[i]} → ${PORT[i+1]}</b><small>${l.n} · ${QN[i]} pitanja · oko ${NM[i]} NM · ${TIME(i)} s${b.nm?` · najbolje ${Math.round(b.nm)} NM`:""}</small></span><span class="st">${b.stars?"★".repeat(b.stars)+"☆".repeat(3-b.stars):""}</span></button>`});
+  html+=`<button data-i="${i}" ${open?"":"disabled"} class="${i===nx?"nxt":""}"><span class="n ${tr[1]}">${open?i+1:"🔒"}</span><span><b>${PORT[i]} → ${PORT[i+1]}</b><small>${l.n} · ${QN[i]} pitanja · oko ${NM[i]} NM · ${TIME(i)} s${b.nm?` · najbolje ${Math.round(b.nm)} NM`:""}</small></span><span class="st">${i===nx?`<span class="pill">IGRAJ ▶</span>`:b.stars?"★".repeat(b.stars)+"☆".repeat(3-b.stars):open?`<span class="pill sec">igraj</span>`:""}</span></button>`});
  $("lvls").innerHTML=html;$("route").innerHTML=routeSVG(p);show("vMap");
 }
 let G=null,tm=null;
@@ -629,6 +645,7 @@ function dailyResult(d,first){
  show("vR");$("rMap").onclick=map;$("dAgain").onclick=startDaily;
  $("dCopy").onclick=()=>{navigator.clipboard.writeText(txt).then(()=>$("dMsg").textContent="Kopirano, zalijepi u WhatsApp ili Facebook.").catch(()=>$("dMsg").textContent=txt)};
 }
+$("playBox").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.d)startDaily();else start(+b.dataset.i)});
 $("lvls").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.disabled)return;if(b.dataset.d)startDaily();else start(+b.dataset.i)});
 $("ans").addEventListener("click",e=>{const b=e.target.closest("button");if(b&&!b.disabled)answer(+b.dataset.j)});
 $("next").addEventListener("click",()=>{if(G.baits<=0||G.k===G.qs.length-1)result();else{G.k++;ask()}});
