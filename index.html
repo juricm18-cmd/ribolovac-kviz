@@ -585,7 +585,7 @@ function result(){
 }
 function dailyResult(d,first){
  hud(`Dnevni ulov<small>${now.toLocaleDateString("hr-HR")}</small>`,d.ok,"ulovljeno");
- const txt=`Ribolovac · Dnevni ulov ${now.toLocaleDateString("hr-HR")}\n${d.str} ${d.ok}/8\nhttps://claude.ai/artifact/X3aFceEaUFY3HKRzUJCkSB`;
+ const txt=`Ribolovac · Dnevni ulov ${now.toLocaleDateString("hr-HR")}\n${d.str} ${d.ok}/8\nhttps://juricm18-cmd.github.io/ribolovac-kviz/`;
  $("vR").innerHTML=`<h2>Dnevni ulov</h2><div class="big">${d.ok}<small style="font-size:.4em">/8</small></div><p style="font-size:30px;letter-spacing:4px">${d.str}</p><p>${d.ok>=7?"Majstorski ulov!":d.ok>=5?"Dobar dan na moru.":"Danas slabo grize, pokušaj opet!"}</p>${izreka(d.ok/8)}<p class="mut">${first?"Ovo su bila današnja pitanja, ista za sve. Podijeli rezultat s ekipom:":"Igraj koliko želiš: svaki novi ulov ima nova pitanja."}</p><button class="go" id="dCopy" type="button">Kopiraj rezultat</button><p id="dMsg"></p><button class="go" id="dAgain" type="button" style="background:#4cc3cf">Novi ulov, 8 novih pitanja</button><button class="ghost" id="rMap" type="button">Sve etape</button>`;
  show("vR");$("rMap").onclick=map;$("dAgain").onclick=startDaily;
  $("dCopy").onclick=()=>{navigator.clipboard.writeText(txt).then(()=>$("dMsg").textContent="Kopirano, zalijepi u WhatsApp ili Facebook.").catch(()=>$("dMsg").textContent=txt)};
