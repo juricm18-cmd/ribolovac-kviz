@@ -121,6 +121,7 @@ main{padding-top:12px}
 #vQ .fb{margin-top:10px;padding:9px 12px;font-size:14px;line-height:1.35}
 #vQ .fb b{font-size:15px;margin-bottom:2px}
 #vQ .go{margin-top:10px;padding:10px;min-height:44px;font-size:16px}
+#vR .pmap{margin:12px 0;border-radius:14px;overflow:hidden;border:1px solid #1d4a60;text-align:left}#vR .pmap svg{display:block;width:100%;height:auto}#vR .pmap p{margin:0;padding:8px 12px;font-size:14px;background:#0a3346;color:#e8f7f8}
 #vQ .pmap{margin-top:8px;border-radius:12px;overflow:hidden;border:1px solid #1d4a60}#vQ .pmap svg{display:block;width:100%;height:auto;}#vQ .pmap p{margin:0;padding:6px 10px;font-size:13px;background:#0a3346;color:#e8f7f8}#vQ .fb .ghost{margin-top:8px}
 #vQ .ghost{margin-top:8px;padding:8px;min-height:40px;font-size:14px}
 @media (max-height:700px){#vQ .q{font-size:17px}#vQ .ans button{min-height:40px;padding:8px 12px;font-size:15px}#vQ .fb p{font-size:13px}}
@@ -573,7 +574,7 @@ function ask(){
  tm=setInterval(()=>{const left=Math.max(0,G.T-(Date.now()-G.t0)/1000);$("tbar").style.transform=`scaleX(${left/G.T})`;if(left<=0){clearInterval(tm);answer(-1)}},200);
 }
 function answer(j){
- clearInterval(tm);tickStop();rodRelease();const q=G.qs[G.k],btns=[...$("ans").children],ok=j>=0&&q.a[j].ok,left=Math.max(0,G.T-(Date.now()-G.t0)/1000);
+ clearInterval(tm);tickStop();rodRelease();const nm0=G.nm;const q=G.qs[G.k],btns=[...$("ans").children],ok=j>=0&&q.a[j].ok,left=Math.max(0,G.T-(Date.now()-G.t0)/1000);
  btns.forEach((b,k)=>{b.disabled=true;if(q.a[k].ok)b.classList.add("ok");else if(k===j)b.classList.add("no")});
  let got=0;
  if(ok){reelAndSplash();G.ok++;G.streak++;const v=vessel(G.streak);got=G.leg/(G.qs.length*.625)*(.8+.4*left/G.T)*v[1];G.nm+=got;G.marks.push("🐟");$("fishIn").classList.add("fishUp")}
@@ -586,9 +587,9 @@ function answer(j){
  const end=G.baits<=0||G.k===G.qs.length-1;
  $("next").textContent=end?"Rezultat":ok?"Sljedeće pitanje":"Nastavi plovidbu";$("next").classList.remove("hide");$("next").focus();
  // promašaj: pokaži dokle si doplovio, pa nastavi ili kreni ispočetka
- if(!ok&&G.mode==="lv"){const fr=Math.min(1,G.nm/G.leg),left=Math.max(0,G.leg-G.nm);
-  fb.insertAdjacentHTML("beforeend",`<div class="pmap">${routeSVG(G.i,fr)}<p>Doplovio si ${Math.round(G.nm)} od ${G.leg} NM na putu ${PORT[G.i]} → ${PORT[G.i+1]}${end?"":` · do luke još ${Math.round(left)} NM`}</p></div>`);
-  if(!end){fb.insertAdjacentHTML("beforeend",`<button class="ghost" id="restartLv" type="button">Kreni ispočetka ove etape</button>`);$("restartLv").onclick=()=>{clearInterval(tm);tickStop();start(G.i)}}}
+ if(G.mode==="lv"){const fr=Math.min(1,G.nm/G.leg),f0=Math.min(1,nm0/G.leg),left=Math.max(0,G.leg-G.nm);
+  fb.insertAdjacentHTML("beforeend",`<div class="pmap">${routeSVG(G.i,fr,f0)}<p>${ok?(fr>=1?`Doplovio si ${PU[G.i+1]}!`:`Plovimo dalje: ${Math.round(G.nm)} od ${G.leg} NM`):`Doplovio si ${Math.round(G.nm)} od ${G.leg} NM`} na putu ${PORT[G.i]} → ${PORT[G.i+1]}${end||fr>=1?"":` · do luke još ${Math.round(left)} NM`}</p></div>`);animRoute(fb.querySelector(".pmap"),G.i,f0,fr);
+  if(!ok&&!end){fb.insertAdjacentHTML("beforeend",`<button class="ghost" id="restartLv" type="button">Kreni ispočetka ove etape</button>`);$("restartLv").onclick=()=>{clearInterval(tm);tickStop();start(G.i)}}}
 }
 // ---- mudre izreke i pošalice prema rezultatu ----
 const IZR=[
@@ -599,29 +600,50 @@ const IZR=[
  [0,["Kad ne grize, barem je kava na brodu dobra.","Najbolja ribarska priča počinje s: „Trebao si vidjeti onu koja je pobjegla…”","More je danas bilo jače od tebe. Sutra okreni drugu kartu.","Loš dan na moru i dalje je bolji od dobrog dana u uredu.","Ni bura ne puše vječno. Ni tvoja loša sreća."]]];
 function izreka(r){const t=IZR.find(x=>r>=x[0])||IZR[IZR.length-1],a=t[1];return`<p style="margin:14px auto 6px;max-width:34ch;font-style:italic;font-size:17px;line-height:1.45;opacity:.92">„${a[Math.floor(Math.random()*a.length)]}”</p>`}
 // ---- karta puta: od Umaga do otoka Jabuke ----
-const GEO=[[13.52,45.43],[13.85,44.87],[14.47,44.53],[15.23,44.12],[15.89,43.73],[16.44,43.50],[16.45,43.33],[16.44,43.17],[16.09,43.04],[15.75,43.02],[15.46,43.09]];
+const GEO=[[13.52,45.43],[13.82,44.87],[14.40,44.52],[15.23,44.12],[15.89,43.73],[16.44,43.50],[16.395,43.33],[16.41,43.155],[16.05,43.035],[15.75,43.02],[15.46,43.09]];
 const LBL=[[6,3,"start"],[6,4,"start"],[7,4,"start"],[-6,-4,"end"],[7,4,"start"],[7,0,"start"],[7,3,"start"],[7,6,"start"],[7,4,"start"],[0,13,"middle"],[-2,-9,"middle"]];
 const PX=([lo,la])=>[((lo-12.9)*72).toFixed(1),((45.75-la)*100).toFixed(1)];
 const POLY=a=>a.map(PX).map(p=>p.join(",")).join(" ");
 const COAST=[[13.77,45.8],[13.77,45.65],[13.73,45.55],[13.52,45.43],[13.59,45.23],[13.63,45.08],[13.84,44.87],[13.91,44.76],[13.96,44.82],[14.16,45.08],[14.30,45.34],[14.44,45.33],[14.69,45.17],[14.90,44.99],[14.90,44.71],[15.07,44.52],[15.44,44.29],[15.23,44.12],[15.44,43.94],[15.89,43.73],[15.97,43.53],[16.25,43.52],[16.44,43.50],[16.69,43.44],[17.02,43.30],[17.43,43.05],[17.70,42.84],[18.2,42.6],[18.2,45.8]];
 const ITALY=[[12.4,44.2],[12.57,44.06],[12.91,43.91],[13.52,43.62],[13.80,43.18],[13.88,42.95],[14.21,42.46],[14.4,42.3],[12.4,42.3]];
-const ISL=[[[14.35,45.22],[14.43,45.05],[14.40,44.85],[14.47,44.60],[14.50,44.48],[14.43,44.55],[14.33,44.80],[14.28,45.0]],[[14.47,45.22],[14.70,45.10],[14.77,44.98],[14.55,45.03]],[[14.70,44.82],[14.83,44.72],[14.78,44.70]],[[14.85,44.65],[15.20,44.35],[15.10,44.38],[14.95,44.50]],[[14.80,44.12],[15.15,43.88],[15.10,43.86],[14.85,44.07]],[[15.05,44.15],[15.40,43.90],[15.35,43.90],[15.0,44.13]],[[16.40,43.38],[16.88,43.32],[16.85,43.26],[16.42,43.30]],[[16.40,43.20],[17.20,43.13],[17.15,43.10],[16.45,43.15]],[[16.20,43.40],[16.40,43.36],[16.36,43.34],[16.18,43.37]],[[16.05,43.07],[16.25,43.06],[16.22,43.02],[16.07,43.03]],[[16.65,42.97],[17.20,42.95],[17.15,42.91],[16.70,42.93]],[[16.75,42.77],[16.95,42.76],[16.90,42.73],[16.78,42.74]],[[17.0,43.0],[17.6,42.9],[17.6,42.85],[17.0,42.97]]];
-function routeSVG(p,f){
- const pts=GEO.map(PX),mini=f!=null;let bx=0,by=0;if(mini&&p<10){const a=pts[p],b=pts[p+1];bx=+a[0]+(b[0]-a[0])*f;by=+a[1]+(b[1]-a[1])*f}
- const vb=mini?(()=>{const w=200,h=90,x=Math.max(0,Math.min(340-w,bx-w/2)),y=Math.max(0,Math.min(320-h,by-h/2));return `${x.toFixed(1)} ${y.toFixed(1)} ${w} ${h}`})():"0 0 340 320";
+const ISL=[[[14.35,45.22],[14.43,45.05],[14.40,44.85],[14.47,44.60],[14.50,44.48],[14.43,44.55],[14.33,44.80],[14.28,45.0]],[[14.47,45.22],[14.70,45.10],[14.77,44.98],[14.55,45.03]],[[14.70,44.82],[14.83,44.72],[14.78,44.70]],[[14.85,44.65],[15.20,44.35],[15.10,44.38],[14.95,44.50]],[[14.80,44.12],[15.15,43.88],[15.10,43.86],[14.85,44.07]],[[15.05,44.15],[15.40,43.90],[15.35,43.90],[15.0,44.13]],[[16.40,43.38],[16.88,43.32],[16.85,43.26],[16.42,43.30]],[[16.40,43.20],[17.20,43.13],[17.15,43.10],[16.45,43.15]],[[16.20,43.40],[16.36,43.37],[16.33,43.35],[16.18,43.37]],[[16.05,43.07],[16.25,43.06],[16.22,43.02],[16.07,43.03]],[[16.65,42.97],[17.20,42.95],[17.15,42.91],[16.70,42.93]],[[16.75,42.77],[16.95,42.76],[16.90,42.73],[16.78,42.74]],[[17.0,43.0],[17.6,42.9],[17.6,42.85],[17.0,42.97]]];
+// plovni put: svaka etapa ide preko točaka na moru, da crta ne prelazi kopno
+const WP=[[[13.42,45.25],[13.50,45.05],[13.70,44.86]],[[13.80,44.80],[13.86,44.70],[14.20,44.55],[14.30,44.52]],[[14.60,44.40],[14.95,44.25],[15.10,44.20]],[[15.25,44.05],[15.48,43.86],[15.80,43.70]],[[15.85,43.65],[15.93,43.48],[16.25,43.46]],[[16.43,43.42],[16.385,43.37]],[[16.36,43.26]],[[16.28,43.09],[16.10,43.095],[16.02,43.07]],[],[]];
+const legPts=i=>[GEO[i],...WP[i],GEO[i+1]].map(PX).map(q=>[+q[0],+q[1]]);
+function legAt(i,t){const P=legPts(i),L=[0];for(let k=1;k<P.length;k++)L.push(L[k-1]+Math.hypot(P[k][0]-P[k-1][0],P[k][1]-P[k-1][1]));
+ const d=Math.max(0,Math.min(1,t))*L[L.length-1];let k=1;while(k<P.length-1&&L[k]<d)k++;const u=(d-L[k-1])/((L[k]-L[k-1])||1);
+ return{x:P[k-1][0]+(P[k][0]-P[k-1][0])*u,y:P[k-1][1]+(P[k][1]-P[k-1][1])*u,k,P}}
+function legSplit(i,t){const r=legAt(i,t),A=r.P.slice(0,r.k).concat([[r.x,r.y]]),B=[[r.x,r.y]].concat(r.P.slice(r.k));return{A,B,x:r.x,y:r.y}}
+const PL=a=>a.map(q=>q[0].toFixed(1)+","+q[1].toFixed(1)).join(" ");
+const BOAT=(x,y)=>`<g class="rb" transform="translate(${(x-9).toFixed(1)} ${(y-12).toFixed(1)})"><path d="M0 9 L18 9 L15 13 L3 13Z" fill="#f3efe6"/><rect x="6" y="5" width="6" height="4" fill="#e5ddcc"/><path d="M10 5 L15 0" stroke="#f3efe6" stroke-width="1"/></g>`;
+function routeSVG(p,f,f0){
+ const pts=GEO.map(PX),mini=f!=null;let vb="0 0 340 320",cur=null;
+ if(mini&&p<10){cur=legSplit(p,f);const a=legAt(p,f0==null?f:f0);let x0=Math.min(a.x,cur.x),x1=Math.max(a.x,cur.x),y0=Math.min(a.y,cur.y),y1=Math.max(a.y,cur.y);
+  if(f0!=null){legPts(p).forEach(()=>{});for(let t=Math.min(f0,f);t<=Math.max(f0,f);t+=.05){const q=legAt(p,t);x0=Math.min(x0,q.x);x1=Math.max(x1,q.x);y0=Math.min(y0,q.y);y1=Math.max(y1,q.y)}}
+  let w=Math.max(200,x1-x0+60),h=Math.max(90,y1-y0+50);if(w/h<200/90)w=h*200/90;else h=w*90/200;
+  const cx=(x0+x1)/2,cy=(y0+y1)/2,x=Math.max(0,Math.min(340-w,cx-w/2)),y=Math.max(0,Math.min(320-h,cy-h/2));vb=`${x.toFixed(1)} ${y.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}`}
  let s=`<svg viewBox="${vb}" role="img" aria-label="Karta puta od Umaga do otoka Jabuke, preplovljeno ${p} od 10 etapa">`;
  s+=`<rect width="340" height="320" fill="#0a3346"/><polygon points="${POLY(ITALY)}" fill="#1d4a3c" opacity=".55"/><polygon points="${POLY(COAST)}" fill="#24564a"/>`;
  ISL.forEach(a=>s+=`<polygon points="${POLY(a)}" fill="#2e6555"/>`);
  s+=`<text x="40" y="250" fill="#ffffff55" font-size="10" font-style="italic">Italija</text><text x="270" y="60" fill="#ffffff55" font-size="10" font-style="italic">Hrvatska</text><text x="95" y="175" fill="#ffffff33" font-size="12" font-style="italic" letter-spacing="3">JADRAN</text>`;
- for(let i=0;i<10;i++){const a=pts[i],b=pts[i+1];if(mini&&i===p){s+=`<line x1="${a[0]}" y1="${a[1]}" x2="${bx}" y2="${by}" stroke="#4fc3cf" stroke-width="2.6" stroke-linecap="round"/><line x1="${bx}" y1="${by}" x2="${b[0]}" y2="${b[1]}" stroke="#ffb347" stroke-width="2.4" stroke-dasharray="5 4" stroke-linecap="round"/>`;continue}const st=i<p?`stroke="#4fc3cf" stroke-width="2.6"`:i===p?`stroke="#ffb347" stroke-width="2.4" stroke-dasharray="5 4"`:`stroke="#ffffff55" stroke-width="1.4" stroke-dasharray="3 4"`;s+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" ${st} stroke-linecap="round"/>`}
+ const SOL=`fill="none" stroke="#4fc3cf" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"`,NXT=`fill="none" stroke="#ffb347" stroke-width="2.4" stroke-dasharray="5 4" stroke-linecap="round" stroke-linejoin="round"`,FUT=`fill="none" stroke="#ffffff55" stroke-width="1.4" stroke-dasharray="3 4" stroke-linecap="round" stroke-linejoin="round"`;
+ for(let i=0;i<10;i++){if(cur&&i===p){s+=`<polyline class="rs" points="${PL(cur.A)}" ${SOL}/><polyline class="rd" points="${PL(cur.B)}" ${NXT}/>`;continue}
+  s+=`<polyline points="${PL(legPts(i))}" ${i<p?SOL:i===p?NXT:FUT}/>`}
  pts.forEach((q,i)=>{const done=i<=p,last=i===10,[dx,dy,an]=LBL[i];
   if(last)s+=`<circle cx="${q[0]}" cy="${q[1]}" r="9" fill="#ff6b4a33"><animate attributeName="r" values="7;12;7" dur="2.4s" repeatCount="indefinite"/></circle><path d="M${q[0]-5} ${+q[1]+4} L${q[0]} ${q[1]-6} L${+q[0]+5} ${+q[1]+4}Z" fill="#ff6b4a" stroke="#fff" stroke-width=".8"/>`;
   else s+=`<circle cx="${q[0]}" cy="${q[1]}" r="${i===p?4.2:3}" fill="${done?"#4fc3cf":"#0a3346"}" stroke="${done?"#e8f7f8":"#ffffff88"}" stroke-width="1.2"/>`;
   s+=`<text x="${+q[0]+dx}" y="${+q[1]+dy}" text-anchor="${an}" fill="${last?"#ffd2c4":done?"#e8f7f8":"#ffffffaa"}" font-size="${last?11:9}" font-weight="${last||i===p?700:400}">${last?"Otok Jabuka":PORT[i]}</text>`});
- if(p<10){const q=mini?[bx,by]:pts[p];s+=`<g transform="translate(${q[0]-9} ${q[1]-17})"><path d="M0 9 L18 9 L15 13 L3 13Z" fill="#f3efe6"/><rect x="6" y="5" width="6" height="4" fill="#e5ddcc"/><path d="M10 5 L15 0" stroke="#f3efe6" stroke-width="1"/></g>`}
+ if(p<10){const b=cur?cur:{x:+pts[p][0],y:+pts[p][1]};s+=BOAT(b.x,b.y)}
  else s+=`<text x="${pts[10][0]}" y="${pts[10][1]-16}" text-anchor="middle" font-size="16">🏆</text>`;
  if(mini)return s+`</svg>`;
  return s+`</svg><p class="rt">${p<10?`Sljedeće: ${PORT[p]} → ${PORT[p+1]} · do Jabuke još ${NM.slice(p).reduce((a,b)=>a+b,0)} NM`:"Stigao si na Jabuku, cilj svakog pravog ribolovca!"}</p>`}
+// animacija: brod plovi po etapi od f0 do f1
+function animRoute(box,p,f0,f1,dur){if(!box||p>=10)return;const rs=box.querySelector(".rs"),rd=box.querySelector(".rd"),rb=box.querySelector(".rb");if(!rs||!rb)return;
+ const set=t=>{const c=legSplit(p,t);rs.setAttribute("points",PL(c.A));rd.setAttribute("points",PL(c.B));rb.setAttribute("transform",`translate(${(c.x-9).toFixed(1)} ${(c.y-12-Math.abs(Math.sin(performance.now()/180))*1.2).toFixed(1)})`)};
+ set(f0);const st=performance.now(),D=dur||1400;
+ const step=now=>{const u=Math.min(1,(now-st)/D),e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;set(f0+(f1-f0)*e);if(u<1&&box.isConnected)requestAnimationFrame(step)};
+ setTimeout(()=>requestAnimationFrame(step),250)}
+
 function result(){
  if(G.mode==="day"){const d={ok:G.ok,str:G.marks.join(""),n:G.qs.length},prev=S.daily[todayKey];if(!prev)S.daily[todayKey]=d;else if(d.ok>prev.ok)S.daily[todayKey]=Object.assign({},d,{extra:true});save();dailyResult(d,!prev);return}
  const i=G.i,r=G.nm/G.leg,stars=G.baits<=0||r<1?0:r>=1.3?3:r>=1.15?2:1,pass=stars>0,b=S.best[i]||{};
@@ -630,7 +652,7 @@ function result(){
  save();const after=title()[0],up=after!==before&&pass;
  hud(head(),Math.round(G.nm),"NM");
  let h=`<h2>${pass?`Stigao si ${PU[i+1]}!`:G.baits<=0?"Ostao si bez mamaca":`Nisi doplovio do ${PG[i+1]}`}</h2>
- <div class="stars">${[0,1,2].map(k=>k<stars?"★":"<span>★</span>").join("")}</div>
+ <div class="stars">${[0,1,2].map(k=>k<stars?"★":"<span>★</span>").join("")}</div><div class="pmap">${routeSVG(i,pass?1:Math.min(1,r),0)}<p>${pass?`Brod je doplovio ${PU[i+1]}!`:`Brod je stao nakon ${Math.round(G.nm)} od ${G.leg} NM`}</p></div>
  <div class="big">${Math.round(G.nm)}<small style="font-size:.4em">/${G.leg} NM</small></div><p>${G.ok} od ${G.qs.length} točnih · ${G.marks.join("")}</p>${izreka(G.ok/G.qs.length)}
  <div class="chips"><i>${TIER(i)[0]}</i><i>Ukupno ${Math.round(sailed())} NM</i><i>Titula: ${title()[0]}</i></div>`;
  if(!pass)h+=`<p>Za dolazak u luku treba prijeći svih ${G.leg} NM: odgovaraj točno i brzo, a niz točnih odgovora daje brži brod.</p>`;
@@ -638,14 +660,14 @@ function result(){
  if(pass&&i===9)h+=`<div class="cert"><h2>Profesionalac!</h2><p>Doplovio si od Umaga do otoka Jabuke, gdje kompas poludi, a samo pravi ribolovci stignu. More je tvoje, ali pazi na buru.</p></div>`;
  h+=pass&&i<9?`<button class="go" id="rNext" type="button">Sljedeća etapa: ${PORT[i+1]} → ${PORT[i+2]}</button>`:"";
  h+=`<button class="${pass&&i<9?"ghost":"go"}" id="rAgain" type="button">Igraj ponovno</button><button class="ghost" id="rMap" type="button">Sve etape</button>`;
- $("vR").innerHTML=h;show("vR");
+ $("vR").innerHTML=h;show("vR");animRoute($("vR").querySelector(".pmap"),i,0,pass?1:Math.min(1,r),2200);
  $("rAgain").onclick=()=>start(i);$("rMap").onclick=map;if($("rNext"))$("rNext").onclick=()=>start(i+1);
 }
 function dailyResult(d,first){
  hud(`Dnevni ulov<small>${now.toLocaleDateString("hr-HR")}</small>`,d.ok,"ulovljeno");
  const txt=`Ribolovac · Dnevni ulov ${now.toLocaleDateString("hr-HR")}\n${d.str} ${d.ok}/${d.n||8}\nhttps://juricm18-cmd.github.io/ribolovac-kviz/`;
- $("vR").innerHTML=`<h2>Dnevni ulov</h2><div class="big">${d.ok}<small style="font-size:.4em">/${d.n||8}</small></div><p style="font-size:30px;letter-spacing:4px">${d.str}</p><p>${d.ok/(d.n||8)>=.85?"Majstorski ulov!":d.ok/(d.n||8)>=.6?"Dobar dan na moru.":"Danas slabo grize, pokušaj opet!"}</p>${izreka(d.ok/(d.n||8))}<p class="mut">${first?"Ovo su bila današnja pitanja, ista za sve. Podijeli rezultat s ekipom:":"Igraj koliko želiš: svaki novi ulov ima nova pitanja."}</p><button class="go" id="dCopy" type="button">Kopiraj rezultat</button><p id="dMsg"></p><button class="go" id="dAgain" type="button" style="background:#4cc3cf">Novi ulov, 8 novih pitanja</button><button class="ghost" id="rMap" type="button">Sve etape</button>`;
- show("vR");$("rMap").onclick=map;$("dAgain").onclick=startDaily;
+ $("vR").innerHTML=`<h2>Dnevni ulov</h2><div class="big">${d.ok}<small style="font-size:.4em">/${d.n||8}</small></div><p style="font-size:30px;letter-spacing:4px">${d.str}</p>${(()=>{const nx=nextLv();return nx>=0?`<div class="pmap">${routeSVG(nx,d.ok/(d.n||8),0)}<p>Današnji ulov: brod je preplovio ${Math.round(100*d.ok/(d.n||8))} % puta ${PORT[nx]} → ${PORT[nx+1]}</p></div>`:""})()}<p>${d.ok/(d.n||8)>=.85?"Majstorski ulov!":d.ok/(d.n||8)>=.6?"Dobar dan na moru.":"Danas slabo grize, pokušaj opet!"}</p>${izreka(d.ok/(d.n||8))}<p class="mut">${first?"Ovo su bila današnja pitanja, ista za sve. Podijeli rezultat s ekipom:":"Igraj koliko želiš: svaki novi ulov ima nova pitanja."}</p><button class="go" id="dCopy" type="button">Kopiraj rezultat</button><p id="dMsg"></p><button class="go" id="dAgain" type="button" style="background:#4cc3cf">Novi ulov, 8 novih pitanja</button><button class="ghost" id="rMap" type="button">Sve etape</button>`;
+ show("vR");{const nx=nextLv();if(nx>=0)animRoute($("vR").querySelector(".pmap"),nx,0,d.ok/(d.n||8),2000)}$("rMap").onclick=map;$("dAgain").onclick=startDaily;
  $("dCopy").onclick=()=>{navigator.clipboard.writeText(txt).then(()=>$("dMsg").textContent="Kopirano, zalijepi u WhatsApp ili Facebook.").catch(()=>$("dMsg").textContent=txt)};
 }
 $("playBox").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.d)startDaily();else start(+b.dataset.i)});
